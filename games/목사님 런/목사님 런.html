@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>목사님 런</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      background: #0f172a;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'NanumGothic', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      user-select: none;
+    }
+
+    #stage-wrap {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      background: #e0f2fe;
+      image-rendering: auto;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="stage-wrap">
+    <canvas id="game"></canvas>
+  </div>
+
+  <script>
+    // build.py가 자동 주입하는 게임 설정 · 레이어 1/2 이미지(Base64) · 맵 데이터
+    const GAME_BUNDLE = {"config": {"title": "목사님 런", "subtitle": "방향키 이동 · 숫자 1(점프/2단점프) · 숫자 2(대시) · 숫자 3(시작/재시작)", "canvas_width": 960, "canvas_height": 540, "tile_size": 48, "auto_scroll": false, "scroll_speed": 175, "bg_parallax": 0.35, "gravity": 1700, "jump_force": 670, "max_jumps": 2, "player_move_speed": 280, "dash_speed": 420, "lives": 3, "sky_top_color": "#e0f2fe", "sky_bottom_color": "#ffffff", "accent_color": "#1b75bc"}, "assets": {"bg": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NjAiIGhlaWdodD0iNTQwIiB2aWV3Qm94PSIwIDAgOTYwIDU0MCI+CiAgPCEtLSDroIjsnbTslrQgMTog6riw67O4IO2VmOuKmMK36rWs66aEwrfsg5jrrLwg7Ja4642VIOuwsOqyvSAo7Jes6riw7JeQIGJnLnBuZ+ulvCDrhKPsnLzrqbQg7J6Q64+ZIOq1kOyytOuQqeuLiOuLpCkgLS0+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InNreSIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjYmFlNmZkIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iNjUlIiBzdG9wLWNvbG9yPSIjZTBmMmZlIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2Y4ZmFmYyIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9Ijk2MCIgaGVpZ2h0PSI1NDAiIGZpbGw9InVybCgjc2t5KSIvPgogIDwhLS0g67aA65Oc65+s7Jq0IOq1rOumhCAtLT4KICA8ZyBmaWxsPSIjZmZmZmZmIiBvcGFjaXR5PSIwLjkiPgogICAgPGVsbGlwc2UgY3g9IjE1MCIgY3k9IjExMCIgcng9IjY4IiByeT0iMjYiLz4KICAgIDxlbGxpcHNlIGN4PSIxOTUiIGN5PSIxMDAiIHJ4PSI0NiIgcnk9IjI0Ii8+CiAgICA8ZWxsaXBzZSBjeD0iMTE1IiBjeT0iMTE1IiByeD0iNDAiIHJ5PSIyMCIvPgogICAgPGVsbGlwc2UgY3g9IjUyMCIgY3k9Ijg2IiByeD0iODIiIHJ5PSIzMCIvPgogICAgPGVsbGlwc2UgY3g9IjU3NSIgY3k9Ijc4IiByeD0iNTIiIHJ5PSIyNiIvPgogICAgPGVsbGlwc2UgY3g9IjQ3MCIgY3k9IjkyIiByeD0iNDQiIHJ5PSIyMiIvPgogICAgPGVsbGlwc2UgY3g9IjgyMCIgY3k9IjEzNSIgcng9IjYwIiByeT0iMjIiLz4KICAgIDxlbGxpcHNlIGN4PSI4NjAiIGN5PSIxMjgiIHJ4PSI0MCIgcnk9IjE4Ii8+CiAgPC9nPgogIDwhLS0g66i8IOyCsC/slrjrjZUgKOyijOyasCDsi6zrpqzsiqQg67CY67O1KSAtLT4KICA8cGF0aCBkPSJNIDAgNDIwIFEgMTYwIDMxMCAzMjAgMzkwIFQgNjQwIDM4NSBUIDk2MCA0MjAgTCA5NjAgNTQwIEwgMCA1NDAgWiIgZmlsbD0iI2RiZWFmZSIvPgogIDxwYXRoIGQ9Ik0gMCA0NTUgUSAyNDAgMzcwIDQ4MCA0NDAgVCA5NjAgNDU1IEwgOTYwIDU0MCBMIDAgNTQwIFoiIGZpbGw9IiNiZmRiZmUiLz4KICA8IS0tIOydgOydgO2VnCDsg5jrrLwg66y86rKwIC0tPgogIDxwYXRoIGQ9Ik0gMCA0OTUgUSAxMjAgNDc1IDI0MCA0OTUgVCA0ODAgNDk1IFQgNzIwIDQ5NSBUIDk2MCA0OTUgTCA5NjAgNTQwIEwgMCA1NDAgWiIgZmlsbD0iIzkzYzVmZCIgb3BhY2l0eT0iMC41Ii8+Cjwvc3ZnPgo=", "player": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij4KICA8IS0tIOuqqeyCrOuLmCDrn7A6IOuLrOumrOq4sCDtlITroIjsnoQgMSAo6riw7KG0IOqyjOyehCDqt7jrnpjtlL3sl5Ag66ee7LaYIDJEIO2UjOueqyDqsozsnoQg7Iqk7ZSE65287J207Yq4KSAtLT4KICA8IS0tIOuSpO2MlCAo7Jik66W47Kq97Jy866GcIOuLrOumrOuKlCDspJEsIOuSpOuhnCDru5fsnYwpIC0tPgogIDxwYXRoIGQ9Ik0gMTYgMjYgTCA4IDMxIiBzdHJva2U9IiMxZTMyNTAiIHN0cm9rZS13aWR0aD0iNS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSI3LjUiIGN5PSIzMS41IiByPSIyLjgiIGZpbGw9IiNmYmNmOWUiIHN0cm9rZT0iIzNiMjQxYSIgc3Ryb2tlLXdpZHRoPSIxLjIiLz4KCiAgPCEtLSDrkqTri6TrpqwgKOuSpOuhnCDru5fsnYAg64Ko7IOJIOuwlOyngCArIOqwiOyDiSDqtazrkZApIC0tPgogIDxwYXRoIGQ9Ik0gMjAgMzUgTCAxMyA0MiIgc3Ryb2tlPSIjMWUzMjUwIiBzdHJva2Utd2lkdGg9IjUuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPGVsbGlwc2UgY3g9IjExLjUiIGN5PSI0My41IiByeD0iNC41IiByeT0iMi42IiBmaWxsPSIjNmUzZTIyIiBzdHJva2U9IiMzYjI0MWEiIHN0cm9rZS13aWR0aD0iMS4yIi8+CgogIDwhLS0g7JWe64uk66asICjslZ7snLzroZwg64K065SU65SYIOuCqOyDiSDrsJTsp4AgKyDqsIjsg4kg6rWs65GQKSAtLT4KICA8cGF0aCBkPSJNIDI2IDM1IEwgMzQgNDIiIHN0cm9rZT0iIzJiNDU2YiIgc3Ryb2tlLXdpZHRoPSI1LjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxlbGxpcHNlIGN4PSIzNiIgY3k9IjQzLjUiIHJ4PSI0LjgiIHJ5PSIyLjYiIGZpbGw9IiM3YzQ3MjciIHN0cm9rZT0iIzNiMjQxYSIgc3Ryb2tlLXdpZHRoPSIxLjIiLz4KCiAgPCEtLSDrqrjthrU6IOuCqOyDiSDsoJXsnqUg7J6Q7LyTICsg7Z2wIOyFlOy4oCArIOqwiOyDiSDrsqjtirggLS0+CiAgPHJlY3QgeD0iMTYiIHk9IjIzIiB3aWR0aD0iMTUiIGhlaWdodD0iMTQiIHJ4PSI0IiBmaWxsPSIjMmI0NTZiIiBzdHJva2U9IiMxODI4NDAiIHN0cm9rZS13aWR0aD0iMS40Ii8+CiAgPCEtLSDtnbAg7JmA7J207IWU7LigIFbsobQgLS0+CiAgPHBvbHlnb24gcG9pbnRzPSIyMSwyMyAyOCwyMyAyNywzNCAyMSwzNCIgZmlsbD0iI2ZmZmZmZiIvPgogIDwhLS0g6rCI7IOJIOuyqO2KuCAtLT4KICA8cmVjdCB4PSIxNyIgeT0iMzMuNSIgd2lkdGg9IjEzLjUiIGhlaWdodD0iMi42IiByeD0iMSIgZmlsbD0iIzZlM2UyMiIvPgogIDxyZWN0IHg9IjIzIiB5PSIzMy41IiB3aWR0aD0iMyIgaGVpZ2h0PSIyLjYiIHJ4PSIwLjYiIGZpbGw9IiNjYmQ1ZTEiLz4KCiAgPCEtLSDtjoTrn63snbTripQg67mo6rCEIOuEpe2DgOydtCAtLT4KICA8cGF0aCBkPSJNIDI0LjUgMjQuNSBMIDI3IDI1IEwgMzMgMzAuNSBMIDMwLjUgMzIuNSBMIDI0IDI3IFoiIGZpbGw9IiNkYzI2MjYiIHN0cm9rZT0iIzdmMWQxZCIgc3Ryb2tlLXdpZHRoPSIxLjEiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSIyNSIgY3k9IjI0LjgiIHI9IjEuOCIgZmlsbD0iI2I5MWMxYyIvPgoKICA8IS0tIOyVnu2MlCAo7KO866i5IOylkOqzoCDslZ7snLzroZwpIC0tPgogIDxwYXRoIGQ9Ik0gMjcgMjYgTCAzNSAyNCIgc3Ryb2tlPSIjMmI0NTZiIiBzdHJva2Utd2lkdGg9IjUuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPGNpcmNsZSBjeD0iMzYuNSIgY3k9IjIzLjUiIHI9IjIuOSIgZmlsbD0iI2ZiY2Y5ZSIgc3Ryb2tlPSIjM2IyNDFhIiBzdHJva2Utd2lkdGg9IjEuMiIvPgoKICA8IS0tIOuqqSAmIOyWvOq1tCAtLT4KICA8cmVjdCB4PSIyMSIgeT0iMjAiIHdpZHRoPSI1LjUiIGhlaWdodD0iNCIgcng9IjEuNSIgZmlsbD0iI2YzYmU4YSIvPgogIDxyZWN0IHg9IjE1LjUiIHk9IjkiIHdpZHRoPSIxNi41IiBoZWlnaHQ9IjEzLjUiIHJ4PSI2IiBmaWxsPSIjZmJjZjllIiBzdHJva2U9IiMzYjI0MWEiIHN0cm9rZS13aWR0aD0iMS40Ii8+CiAgPCEtLSDqt4AgLS0+CiAgPGNpcmNsZSBjeD0iMTUuNSIgY3k9IjE2IiByPSIyLjYiIGZpbGw9IiNmM2JlOGEiIHN0cm9rZT0iIzNiMjQxYSIgc3Ryb2tlLXdpZHRoPSIxLjIiLz4KCiAgPCEtLSDtko3shLHtlZwg6rOx7IqsIOqwiOyDiSDrqLjrpqzsubTrnb0gLS0+CiAgPHBhdGggZD0iTSAxNCAxNCBDIDEyIDkgMTUgNCAyMSA0IEMgMjQgMi41IDI5IDMuNSAzMSA2LjUgQyAzNCA3IDM0LjUgMTEgMzIgMTIuNSBDIDI5IDEwLjUgMjEgMTAuNSAxNyAxMy41IFoiCiAgICAgICAgZmlsbD0iIzVjM2QyZSIgc3Ryb2tlPSIjM2IyNDFhIiBzdHJva2Utd2lkdGg9IjEuNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxjaXJjbGUgY3g9IjE5IiBjeT0iNi44IiByPSIyLjYiIGZpbGw9IiM1YzNkMmUiLz4KICA8Y2lyY2xlIGN4PSIyNSIgY3k9IjUuOCIgcj0iMi44IiBmaWxsPSIjNWMzZDJlIi8+CiAgPGNpcmNsZSBjeD0iMzAiIGN5PSI3LjgiIHI9IjIuMyIgZmlsbD0iIzVjM2QyZSIvPgogIDwhLS0g64iI7I25IC0tPgogIDxsaW5lIHgxPSIyMi41IiB5MT0iMTIuNiIgeDI9IjI2LjUiIHkyPSIxMi4yIiBzdHJva2U9IiMzYjI0MWEiIHN0cm9rZS13aWR0aD0iMS43IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8bGluZSB4MT0iMjguNSIgeTE9IjEyLjIiIHgyPSIzMS41IiB5Mj0iMTIuNiIgc3Ryb2tlPSIjM2IyNDFhIiBzdHJva2Utd2lkdGg9IjEuNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CgogIDwhLS0g6rKA7J2AIOu/lO2FjCDslYjqsr0gJiDrsJ3snYAg64iIIC0tPgogIDxyZWN0IHg9IjIyIiB5PSIxMy44IiB3aWR0aD0iNS42IiBoZWlnaHQ9IjQuNCIgcng9IjEuNCIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMWUyOTNiIiBzdHJva2Utd2lkdGg9IjEuNSIvPgogIDxyZWN0IHg9IjI4LjYiIHk9IjEzLjgiIHdpZHRoPSI0LjgiIGhlaWdodD0iNC40IiByeD0iMS40IiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiMxZTI5M2IiIHN0cm9rZS13aWR0aD0iMS41Ii8+CiAgPGxpbmUgeDE9IjI3LjYiIHkxPSIxNS42IiB4Mj0iMjguNiIgeTI9IjE1LjYiIHN0cm9rZT0iIzFlMjkzYiIgc3Ryb2tlLXdpZHRoPSIxLjQiLz4KICA8bGluZSB4MT0iMTciIHkxPSIxNS40IiB4Mj0iMjIiIHkyPSIxNS40IiBzdHJva2U9IiMxZTI5M2IiIHN0cm9rZS13aWR0aD0iMS40Ii8+CiAgPGNpcmNsZSBjeD0iMjUuMyIgY3k9IjE2IiByPSIxLjQiIGZpbGw9IiMzYjI0MWEiLz4KICA8Y2lyY2xlIGN4PSIzMS4yIiBjeT0iMTYiIHI9IjEuNCIgZmlsbD0iIzNiMjQxYSIvPgoKICA8IS0tIO2ZnOynnSDsm4PripQg7J6FIC0tPgogIDxwYXRoIGQ9Ik0gMjQgMTkuNiBRIDI3LjUgMjIuOCAzMC41IDE5LjYgWiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjN2MyZDEyIiBzdHJva2Utd2lkdGg9IjEuMSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L3N2Zz4K", "player_run2": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij4KICA8IS0tIOuqqeyCrOuLmCDrn7A6IOuLrOumrOq4sCDtlITroIjsnoQgMiAo64uk66asIOq1kOywqCArIOuEpe2DgOydtCDtnJjrgqDrprwpIC0tPgogIDwhLS0g65Kk7YyUIC0tPgogIDxwYXRoIGQ9Ik0gMTggMjcgTCAxMyAzMyIgc3Ryb2tlPSIjMWUzMjUwIiBzdHJva2Utd2lkdGg9IjUuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPGNpcmNsZSBjeD0iMTIuNSIgY3k9IjMzLjUiIHI9IjIuOCIgZmlsbD0iI2ZiY2Y5ZSIgc3Ryb2tlPSIjM2IyNDFhIiBzdHJva2Utd2lkdGg9IjEuMiIvPgoKICA8IS0tIOuSpOuLpOumrCAo7IK07KedIOygke2emCkgLS0+CiAgPHBhdGggZD0iTSAyMyAzNSBMIDI4IDQyIiBzdHJva2U9IiMxZTMyNTAiIHN0cm9rZS13aWR0aD0iNS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8ZWxsaXBzZSBjeD0iMjkuNSIgY3k9IjQzLjUiIHJ4PSI0LjUiIHJ5PSIyLjYiIGZpbGw9IiM2ZTNlMjIiIHN0cm9rZT0iIzNiMjQxYSIgc3Ryb2tlLXdpZHRoPSIxLjIiLz4KCiAgPCEtLSDslZ7ri6TrpqwgKOykkeqwhCDqtZDssKgpIC0tPgogIDxwYXRoIGQ9Ik0gMjIgMzUgTCAxOCA0Mi41IiBzdHJva2U9IiMyYjQ1NmIiIHN0cm9rZS13aWR0aD0iNS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8ZWxsaXBzZSBjeD0iMjAiIGN5PSI0NCIgcng9IjQuOCIgcnk9IjIuNiIgZmlsbD0iIzdjNDcyNyIgc3Ryb2tlPSIjM2IyNDFhIiBzdHJva2Utd2lkdGg9IjEuMiIvPgoKICA8IS0tIOuquO2GtTog64Ko7IOJIOygleyepSDsnpDsvJMgKyDtnbAg7IWU7LigICsg6rCI7IOJIOuyqO2KuCAo7IK07KedIOuwlOyatOyKpCB5KzEpIC0tPgogIDxyZWN0IHg9IjE2IiB5PSIyNCIgd2lkdGg9IjE1IiBoZWlnaHQ9IjEzLjUiIHJ4PSI0IiBmaWxsPSIjMmI0NTZiIiBzdHJva2U9IiMxODI4NDAiIHN0cm9rZS13aWR0aD0iMS40Ii8+CiAgPHBvbHlnb24gcG9pbnRzPSIyMSwyNCAyOCwyNCAyNywzNC41IDIxLDM0LjUiIGZpbGw9IiNmZmZmZmYiLz4KICA8cmVjdCB4PSIxNyIgeT0iMzQiIHdpZHRoPSIxMy41IiBoZWlnaHQ9IjIuNiIgcng9IjEiIGZpbGw9IiM2ZTNlMjIiLz4KICA8cmVjdCB4PSIyMyIgeT0iMzQiIHdpZHRoPSIzIiBoZWlnaHQ9IjIuNiIgcng9IjAuNiIgZmlsbD0iI2NiZDVlMSIvPgoKICA8IS0tIO2OhOufreydtOuKlCDruajqsIQg64Sl7YOA7J20ICjsgrTsp50g642UIO2cmOuCoOumvCkgLS0+CiAgPHBhdGggZD0iTSAyNC41IDI1LjUgTCAyNy41IDI1LjUgTCAzNSAyOC41IEwgMzMgMzEuMiBMIDI0IDI3LjggWiIgZmlsbD0iI2RjMjYyNiIgc3Ryb2tlPSIjN2YxZDFkIiBzdHJva2Utd2lkdGg9IjEuMSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxjaXJjbGUgY3g9IjI1IiBjeT0iMjUuOCIgcj0iMS44IiBmaWxsPSIjYjkxYzFjIi8+CgogIDwhLS0g7JWe7YyUIC0tPgogIDxwYXRoIGQ9Ik0gMjYgMjcgTCAzMyAyOC41IiBzdHJva2U9IiMyYjQ1NmIiIHN0cm9rZS13aWR0aD0iNS4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSIzNC41IiBjeT0iMjguOCIgcj0iMi45IiBmaWxsPSIjZmJjZjllIiBzdHJva2U9IiMzYjI0MWEiIHN0cm9rZS13aWR0aD0iMS4yIi8+CgogIDwhLS0g66qpICYg7Ja86rW0ICjsgrTsp50g67CU7Jq07IqkIHkrMSkgLS0+CiAgPHJlY3QgeD0iMjEiIHk9IjIxIiB3aWR0aD0iNS41IiBoZWlnaHQ9IjQiIHJ4PSIxLjUiIGZpbGw9IiNmM2JlOGEiLz4KICA8cmVjdCB4PSIxNS41IiB5PSIxMCIgd2lkdGg9IjE2LjUiIGhlaWdodD0iMTMuNSIgcng9IjYiIGZpbGw9IiNmYmNmOWUiIHN0cm9rZT0iIzNiMjQxYSIgc3Ryb2tlLXdpZHRoPSIxLjQiLz4KICA8Y2lyY2xlIGN4PSIxNS41IiBjeT0iMTciIHI9IjIuNiIgZmlsbD0iI2YzYmU4YSIgc3Ryb2tlPSIjM2IyNDFhIiBzdHJva2Utd2lkdGg9IjEuMiIvPgoKICA8IS0tIO2SjeyEse2VnCDqs7Hsiqwg6rCI7IOJIOuouOumrOy5tOudvSAtLT4KICA8cGF0aCBkPSJNIDE0IDE1IEMgMTIgMTAgMTUgNSAyMSA1IEMgMjQgMy41IDI5IDQuNSAzMSA3LjUgQyAzNCA4IDM0LjUgMTIgMzIgMTMuNSBDIDI5IDExLjUgMjEgMTEuNSAxNyAxNC41IFoiCiAgICAgICAgZmlsbD0iIzVjM2QyZSIgc3Ryb2tlPSIjM2IyNDFhIiBzdHJva2Utd2lkdGg9IjEuNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxjaXJjbGUgY3g9IjE5IiBjeT0iNy44IiByPSIyLjYiIGZpbGw9IiM1YzNkMmUiLz4KICA8Y2lyY2xlIGN4PSIyNSIgY3k9IjYuOCIgcj0iMi44IiBmaWxsPSIjNWMzZDJlIi8+CiAgPGNpcmNsZSBjeD0iMzAiIGN5PSI4LjgiIHI9IjIuMyIgZmlsbD0iIzVjM2QyZSIvPgogIDwhLS0g64iI7I25IC0tPgogIDxsaW5lIHgxPSIyMi41IiB5MT0iMTMuNiIgeDI9IjI2LjUiIHkyPSIxMy4yIiBzdHJva2U9IiMzYjI0MWEiIHN0cm9rZS13aWR0aD0iMS43IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8bGluZSB4MT0iMjguNSIgeTE9IjEzLjIiIHgyPSIzMS41IiB5Mj0iMTMuNiIgc3Ryb2tlPSIjM2IyNDFhIiBzdHJva2Utd2lkdGg9IjEuNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CgogIDwhLS0g6rKA7J2AIOu/lO2FjCDslYjqsr0gJiDrsJ3snYAg64iIIC0tPgogIDxyZWN0IHg9IjIyIiB5PSIxNC44IiB3aWR0aD0iNS42IiBoZWlnaHQ9IjQuNCIgcng9IjEuNCIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMWUyOTNiIiBzdHJva2Utd2lkdGg9IjEuNSIvPgogIDxyZWN0IHg9IjI4LjYiIHk9IjE0LjgiIHdpZHRoPSI0LjgiIGhlaWdodD0iNC40IiByeD0iMS40IiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiMxZTI5M2IiIHN0cm9rZS13aWR0aD0iMS41Ii8+CiAgPGxpbmUgeDE9IjI3LjYiIHkxPSIxNi42IiB4Mj0iMjguNiIgeTI9IjE2LjYiIHN0cm9rZT0iIzFlMjkzYiIgc3Ryb2tlLXdpZHRoPSIxLjQiLz4KICA8bGluZSB4MT0iMTciIHkxPSIxNi40IiB4Mj0iMjIiIHkyPSIxNi40IiBzdHJva2U9IiMxZTI5M2IiIHN0cm9rZS13aWR0aD0iMS40Ii8+CiAgPGNpcmNsZSBjeD0iMjUuMyIgY3k9IjE3IiByPSIxLjQiIGZpbGw9IiMzYjI0MWEiLz4KICA8Y2lyY2xlIGN4PSIzMS4yIiBjeT0iMTciIHI9IjEuNCIgZmlsbD0iIzNiMjQxYSIvPgoKICA8IS0tIO2ZnOynnSDsm4PripQg7J6FIC0tPgogIDxwYXRoIGQ9Ik0gMjQgMjAuNiBRIDI3LjUgMjMuOCAzMC41IDIwLjYgWiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjN2MyZDEyIiBzdHJva2Utd2lkdGg9IjEuMSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L3N2Zz4K", "player_jump": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij4KICA8IS0tIOuqqeyCrOuLmCDrn7A6IOygkO2UhCDtj6zspoggKOyXheuhnOuTnO2VmOyLoCDsnbTrr7jsp4DsnZgg6rK97L6M7ZWcIOygkO2UhCDtj6zspogg6re464yA66GcISkgLS0+CiAgPCEtLSDrkqTtjJQgKOuSpOyVhOuemOuhnCDsrYkg67uX7J2MKSAtLT4KICA8cGF0aCBkPSJNIDE2IDI1IEwgNyAzMCIgc3Ryb2tlPSIjMWUzMjUwIiBzdHJva2Utd2lkdGg9IjUuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPGNpcmNsZSBjeD0iNi4yIiBjeT0iMzAuNiIgcj0iMi45IiBmaWxsPSIjZmJjZjllIiBzdHJva2U9IiMzYjI0MWEiIHN0cm9rZS13aWR0aD0iMS4yIi8+CgogIDwhLS0g65Kk64uk66asICjrkqTroZwg7Z6Y7LCo6rKMIOu7l+ydgCDri6TrpqwgKyDqsIjsg4kg6rWs65GQKSAtLT4KICA8cGF0aCBkPSJNIDIwIDM0IEwgMTEgNDAuNSIgc3Ryb2tlPSIjMWUzMjUwIiBzdHJva2Utd2lkdGg9IjUuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPGVsbGlwc2UgY3g9IjkuMiIgY3k9IjQxLjUiIHJ4PSI0LjUiIHJ5PSIyLjUiIGZpbGw9IiM2ZTNlMjIiIHN0cm9rZT0iIzNiMjQxYSIgc3Ryb2tlLXdpZHRoPSIxLjIiLz4KCiAgPCEtLSDslZ7ri6TrpqwgKOyVnuycvOuhnCDtgazqsowg64K065Sb7J2AIOygkO2UhCDri6TrpqwgKyDqsIjsg4kg6rWs65GQKSAtLT4KICA8cGF0aCBkPSJNIDI2IDM0IEwgMzYuNSAzOSIgc3Ryb2tlPSIjMmI0NTZiIiBzdHJva2Utd2lkdGg9IjUuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPGVsbGlwc2UgY3g9IjM5IiBjeT0iMzguNSIgcng9IjQuOCIgcnk9IjIuNiIgZmlsbD0iIzdjNDcyNyIgc3Ryb2tlPSIjM2IyNDFhIiBzdHJva2Utd2lkdGg9IjEuMiIvPgoKICA8IS0tIOuquO2GtTog64Ko7IOJIOygleyepSDsnpDsvJMgKyDtnbAg7IWU7LigICsg6rCI7IOJIOuyqO2KuCAtLT4KICA8cmVjdCB4PSIxNiIgeT0iMjIiIHdpZHRoPSIxNSIgaGVpZ2h0PSIxMy41IiByeD0iNCIgZmlsbD0iIzJiNDU2YiIgc3Ryb2tlPSIjMTgyODQwIiBzdHJva2Utd2lkdGg9IjEuNCIvPgogIDxwb2x5Z29uIHBvaW50cz0iMjEsMjIgMjgsMjIgMjcsMzIuNSAyMSwzMi41IiBmaWxsPSIjZmZmZmZmIi8+CiAgPHJlY3QgeD0iMTciIHk9IjMyIiB3aWR0aD0iMTMuNSIgaGVpZ2h0PSIyLjYiIHJ4PSIxIiBmaWxsPSIjNmUzZTIyIi8+CiAgPHJlY3QgeD0iMjMiIHk9IjMyIiB3aWR0aD0iMyIgaGVpZ2h0PSIyLjYiIHJ4PSIwLjYiIGZpbGw9IiNjYmQ1ZTEiLz4KCiAgPCEtLSDtgazqsowg7ZyY64Kg66as64qUIOu5qOqwhCDrhKXtg4DsnbQgLS0+CiAgPHBhdGggZD0iTSAyNC41IDIzLjUgTCAyNy41IDI0IEwgMzYgMjkuNSBMIDMzLjUgMzIgTCAyNCAyNi4yIFoiIGZpbGw9IiNkYzI2MjYiIHN0cm9rZT0iIzdmMWQxZCIgc3Ryb2tlLXdpZHRoPSIxLjEiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSIyNSIgY3k9IjIzLjgiIHI9IjEuOCIgZmlsbD0iI2I5MWMxYyIvPgoKICA8IS0tIOyVnu2MlCAo66eI66as7Jik7LKY65+8IOyjvOuouSDspZDqs6Ag7JyE66GcIOuyiOypjSEpIC0tPgogIDxwYXRoIGQ9Ik0gMjggMjQuNSBMIDM3IDE5IiBzdHJva2U9IiMyYjQ1NmIiIHN0cm9rZS13aWR0aD0iNS4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSIzOC4yIiBjeT0iMTgiIHI9IjMiIGZpbGw9IiNmYmNmOWUiIHN0cm9rZT0iIzNiMjQxYSIgc3Ryb2tlLXdpZHRoPSIxLjIiLz4KCiAgPCEtLSDrqqkgJiDslrzqtbQgLS0+CiAgPHJlY3QgeD0iMjEiIHk9IjE5IiB3aWR0aD0iNS41IiBoZWlnaHQ9IjQiIHJ4PSIxLjUiIGZpbGw9IiNmM2JlOGEiLz4KICA8cmVjdCB4PSIxNS41IiB5PSI4IiB3aWR0aD0iMTYuNSIgaGVpZ2h0PSIxMy41IiByeD0iNiIgZmlsbD0iI2ZiY2Y5ZSIgc3Ryb2tlPSIjM2IyNDFhIiBzdHJva2Utd2lkdGg9IjEuNCIvPgogIDxjaXJjbGUgY3g9IjE1LjUiIGN5PSIxNSIgcj0iMi42IiBmaWxsPSIjZjNiZThhIiBzdHJva2U9IiMzYjI0MWEiIHN0cm9rZS13aWR0aD0iMS4yIi8+CgogIDwhLS0g7ZKN7ISx7ZWcIOqzseyKrCDqsIjsg4kg66i466as7Lm06529IC0tPgogIDxwYXRoIGQ9Ik0gMTQgMTMgQyAxMiA4IDE1IDMgMjEgMyBDIDI0IDEuNSAyOSAyLjUgMzEgNS41IEMgMzQgNiAzNC41IDEwIDMyIDExLjUgQyAyOSA5LjUgMjEgOS41IDE3IDEyLjUgWiIKICAgICAgICBmaWxsPSIjNWMzZDJlIiBzdHJva2U9IiMzYjI0MWEiIHN0cm9rZS13aWR0aD0iMS40IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPGNpcmNsZSBjeD0iMTkiIGN5PSI1LjgiIHI9IjIuNiIgZmlsbD0iIzVjM2QyZSIvPgogIDxjaXJjbGUgY3g9IjI1IiBjeT0iNC44IiByPSIyLjgiIGZpbGw9IiM1YzNkMmUiLz4KICA8Y2lyY2xlIGN4PSIzMCIgY3k9IjYuOCIgcj0iMi4zIiBmaWxsPSIjNWMzZDJlIi8+CiAgPCEtLSDriIjsjbkgLS0+CiAgPGxpbmUgeDE9IjIyLjUiIHkxPSIxMS42IiB4Mj0iMjYuNSIgeTI9IjExLjIiIHN0cm9rZT0iIzNiMjQxYSIgc3Ryb2tlLXdpZHRoPSIxLjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxsaW5lIHgxPSIyOC41IiB5MT0iMTEuMiIgeDI9IjMxLjUiIHkyPSIxMS42IiBzdHJva2U9IiMzYjI0MWEiIHN0cm9rZS13aWR0aD0iMS43IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KCiAgPCEtLSDqsoDsnYAg67+U7YWMIOyViOqyvSAmIOuwneydgCDriIggLS0+CiAgPHJlY3QgeD0iMjIiIHk9IjEyLjgiIHdpZHRoPSI1LjYiIGhlaWdodD0iNC40IiByeD0iMS40IiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiMxZTI5M2IiIHN0cm9rZS13aWR0aD0iMS41Ii8+CiAgPHJlY3QgeD0iMjguNiIgeT0iMTIuOCIgd2lkdGg9IjQuOCIgaGVpZ2h0PSI0LjQiIHJ4PSIxLjQiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iIzFlMjkzYiIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KICA8bGluZSB4MT0iMjcuNiIgeTE9IjE0LjYiIHgyPSIyOC42IiB5Mj0iMTQuNiIgc3Ryb2tlPSIjMWUyOTNiIiBzdHJva2Utd2lkdGg9IjEuNCIvPgogIDxsaW5lIHgxPSIxNyIgeTE9IjE0LjQiIHgyPSIyMiIgeTI9IjE0LjQiIHN0cm9rZT0iIzFlMjkzYiIgc3Ryb2tlLXdpZHRoPSIxLjQiLz4KICA8Y2lyY2xlIGN4PSIyNS4zIiBjeT0iMTUiIHI9IjEuNCIgZmlsbD0iIzNiMjQxYSIvPgogIDxjaXJjbGUgY3g9IjMxLjIiIGN5PSIxNSIgcj0iMS40IiBmaWxsPSIjM2IyNDFhIi8+CgogIDwhLS0g7Zmc7KedIOybg+uKlCDsnoUgLS0+CiAgPHBhdGggZD0iTSAyNCAxOC42IFEgMjcuNSAyMiAzMC41IDE4LjYgWiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjN2MyZDEyIiBzdHJva2Utd2lkdGg9IjEuMSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L3N2Zz4K", "wall": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij4KICA8IS0tIOugiOydtOyWtCAyOiDrlYUv67K9IO2DgOydvCAoIykgLS0+CiAgPHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iNCIgZmlsbD0iI2Q5NzcwNiIvPgogIDxyZWN0IHg9IjIiIHk9IjEwIiB3aWR0aD0iNDQiIGhlaWdodD0iMzYiIHJ4PSIzIiBmaWxsPSIjYjQ1MzA5Ii8+CiAgPCEtLSDsnJfrqbQg7J6U65SUIC0tPgogIDxyZWN0IHdpZHRoPSI0OCIgaGVpZ2h0PSIxMiIgcng9IjQiIGZpbGw9IiMyMmM1NWUiLz4KICA8cmVjdCB5PSI4IiB3aWR0aD0iNDgiIGhlaWdodD0iNCIgZmlsbD0iIzE2YTM0YSIvPgogIDwhLS0g7YOA7J28IOuUlO2FjOydvCAtLT4KICA8cmVjdCB4PSI2IiB5PSIxOCIgd2lkdGg9IjE0IiBoZWlnaHQ9IjgiIHJ4PSIyIiBmaWxsPSIjZDk3NzA2IiBvcGFjaXR5PSIwLjciLz4KICA8cmVjdCB4PSIyNiIgeT0iMjgiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxMCIgcng9IjIiIGZpbGw9IiM5MjQwMGUiIG9wYWNpdHk9IjAuNyIvPgo8L3N2Zz4K", "brick": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij4KICA8IS0tIOugiOydtOyWtCAyOiDqs7XspJEg67K964+MIOuwnO2MkCAoQikgLS0+CiAgPHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iNSIgZmlsbD0iIzkyNDAwZSIvPgogIDxyZWN0IHg9IjIiIHk9IjIiIHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCIgcng9IjMiIGZpbGw9IiNlYTU4MGMiLz4KICA8cmVjdCB4PSIyNiIgeT0iMiIgd2lkdGg9IjIwIiBoZWlnaHQ9IjIwIiByeD0iMyIgZmlsbD0iI2VhNTgwYyIvPgogIDxyZWN0IHg9IjEyIiB5PSIyNiIgd2lkdGg9IjI0IiBoZWlnaHQ9IjIwIiByeD0iMyIgZmlsbD0iI2VhNTgwYyIvPgogIDxyZWN0IHg9IjIiIHk9IjI2IiB3aWR0aD0iNyIgaGVpZ2h0PSIyMCIgcng9IjIiIGZpbGw9IiNjMjQxMGMiLz4KICA8cmVjdCB4PSIzOSIgeT0iMjYiIHdpZHRoPSI3IiBoZWlnaHQ9IjIwIiByeD0iMiIgZmlsbD0iI2MyNDEwYyIvPgo8L3N2Zz4K", "obstacle": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij4KICA8IS0tIOugiOydtOyWtCAyOiDsnqXslaDrrLwv6rCA7IucICheKSAtLT4KICA8cG9seWdvbiBwb2ludHM9IjQsNDYgMTQsMTIgMjQsNDYiIGZpbGw9IiNlZjQ0NDQiIHN0cm9rZT0iIzk5MWIxYiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPHBvbHlnb24gcG9pbnRzPSIyNCw0NiAzNCwxMiA0NCw0NiIgZmlsbD0iI2VmNDQ0NCIgc3Ryb2tlPSIjOTkxYjFiIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8cG9seWdvbiBwb2ludHM9IjE0LDQ2IDI0LDggMzQsNDYiIGZpbGw9IiNmODcxNzEiIHN0cm9rZT0iIzk5MWIxYiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPHJlY3QgeD0iMiIgeT0iNDIiIHdpZHRoPSI0NCIgaGVpZ2h0PSI2IiByeD0iMiIgZmlsbD0iIzdmMWQxZCIvPgo8L3N2Zz4K", "enemy": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij4KICA8IS0tIOugiOydtOyWtCAyOiDsm4Dsp4HsnbTripQg7KCBIChFKSAtLT4KICA8cGF0aCBkPSJNIDYgMzQgQyA2IDE0IDE0IDYgMjQgNiBDIDM0IDYgNDIgMTQgNDIgMzQgWiIgZmlsbD0iIzlhMzQxMiIvPgogIDxyZWN0IHg9IjEwIiB5PSIzMiIgd2lkdGg9IjI4IiBoZWlnaHQ9IjkiIHJ4PSI0IiBmaWxsPSIjZmVkN2FhIi8+CiAgPGVsbGlwc2UgY3g9IjE4IiBjeT0iMjIiIHJ4PSI0IiByeT0iNSIgZmlsbD0iI2ZmZmZmZiIvPgogIDxlbGxpcHNlIGN4PSIzMCIgY3k9IjIyIiByeD0iNCIgcnk9IjUiIGZpbGw9IiNmZmZmZmYiLz4KICA8Y2lyY2xlIGN4PSIxOSIgY3k9IjIzIiByPSIyIiBmaWxsPSIjMGYxNzJhIi8+CiAgPGNpcmNsZSBjeD0iMjkiIGN5PSIyMyIgcj0iMiIgZmlsbD0iIzBmMTcyYSIvPgogIDxsaW5lIHgxPSIxMyIgeTE9IjE2IiB4Mj0iMjEiIHkyPSIxOSIgc3Ryb2tlPSIjMGYxNzJhIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPGxpbmUgeDE9IjM1IiB5MT0iMTYiIHgyPSIyNyIgeTI9IjE5IiBzdHJva2U9IiMwZjE3MmEiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8ZWxsaXBzZSBjeD0iMTYiIGN5PSI0MyIgcng9IjYiIHJ5PSI0IiBmaWxsPSIjNDMxNDA3Ii8+CiAgPGVsbGlwc2UgY3g9IjMyIiBjeT0iNDMiIHJ4PSI2IiByeT0iNCIgZmlsbD0iIzQzMTQwNyIvPgo8L3N2Zz4K", "coin": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij4KICA8IS0tIOugiOydtOyWtCAyOiDsvZTsnbgv7J2A7ZicIOusvOuwqeyauCDslYTsnbTthZwgKEMpIC0tPgogIDxjaXJjbGUgY3g9IjI0IiBjeT0iMjQiIHI9IjE2IiBmaWxsPSIjZmFjYzE1IiBzdHJva2U9IiNjYThhMDQiIHN0cm9rZS13aWR0aD0iMyIvPgogIDxjaXJjbGUgY3g9IjI0IiBjeT0iMjQiIHI9IjExIiBmaWxsPSIjZmVmMDhhIi8+CiAgPHJlY3QgeD0iMjIiIHk9IjE2IiB3aWR0aD0iNCIgaGVpZ2h0PSIxNiIgcng9IjIiIGZpbGw9IiNjYThhMDQiLz4KICA8cmVjdCB4PSIxNyIgeT0iMjEiIHdpZHRoPSIxNCIgaGVpZ2h0PSI0IiByeD0iMiIgZmlsbD0iI2NhOGEwNCIvPgo8L3N2Zz4K", "goal": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij4KICA8IS0tIOugiOydtOyWtCAyOiDqs6jsnbgg6rmD67CcIChHKSAtLT4KICA8cmVjdCB4PSIxMCIgeT0iNCIgd2lkdGg9IjUiIGhlaWdodD0iNDIiIHJ4PSIyIiBmaWxsPSIjMWUyOTNiIi8+CiAgPGNpcmNsZSBjeD0iMTIuNSIgY3k9IjUiIHI9IjQiIGZpbGw9IiNmYWNjMTUiLz4KICA8cG9seWdvbiBwb2ludHM9IjE1LDggNDQsMTcgMTUsMjciIGZpbGw9IiMxYjc1YmMiLz4KICA8cmVjdCB4PSIyMyIgeT0iMTMiIHdpZHRoPSIzIiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iI2ZmZmZmZiIvPgogIDxyZWN0IHg9IjE5LjUiIHk9IjE2LjUiIHdpZHRoPSIxMCIgaGVpZ2h0PSIzIiByeD0iMSIgZmlsbD0iI2ZmZmZmZiIvPgogIDxyZWN0IHg9IjQiIHk9IjQyIiB3aWR0aD0iMTgiIGhlaWdodD0iNSIgcng9IjIiIGZpbGw9IiM0NzU1NjkiLz4KPC9zdmc+Cg=="}, "stages": [{"id": "stage1", "name": "스테이지 1: 새벽기도 가는 길 (쉬움)", "grid": ["....................................................................................................", "....................................................................................................", "....................................................................................................", "....................................................................................................", "..................................................C.C...............................................", ".................................................BBBBB..............................................", "....................C.C.................................................C.C.........................", ".............C.....BBBBB...............C.C...............C.............BBBBB..............C.C.......", "....P.......C.C..............^........C...C.............C.C...................^..........C...C...G..", "##################################..########################..######################################", "##################################..########################..######################################"], "speed": 155.0}, {"id": "stage2", "name": "스테이지 2: 청년부 예배당 가는 길 (보통)", "grid": ["............................................................................................................", "............................................................................................................", "............................................................................................................", ".....................................................C.C.C..................................................", "....................................................BBBBBBB.................................................", ".........................C.C......................................................C.C.......................", "........................BBBBB.............C.C..................C.C...............BBBBB............C.C.......", "............C.C..........................BBBBB................BBBBB..............................BBBBB......", "....P......C...C...^.............E..............^......E..............^..................E...............G..", "######################..################..###########..##################..###################..############", "######################..################..###########..##################..###################..############"], "speed": 185.0}, {"id": "stage3", "name": "스테이지 3: 은혜샘물 본당 대질주! (어려움)", "grid": ["........................................................................................................................", "........................................................................................................................", "........................................................................................................................", "............................................C.C.C........................................C.C.C..........................", "...........................................BBBBBBB......................................BBBBBBB.........................", ".......................C.C......................................C.C.....................................................", "......................BBBBB.........C.C........................BBBBB............C.C.......................C.C...........", "...........C.C.....................BBBBB..........C.C..........................BBBBB.........C.C.........BBBBB..........", "....P.....C...C..^.........E.............^.......BBBBB....E..........^..^.............E.....BBBBB....^...............G..", "################...#############...##########...#######...###############...############...#######...###################", "################...#############...##########...#######...###############...############...#######...###################"], "speed": 215.0}, {"id": "stage4", "name": "스테이지 4: 주일학교 언덕길", "grid": ["................................................................................................................", "................................................................................................................", "................................................................................................................", "................................................................................................................", "....................C.C............................................................C.C..........................", "...................BBBB..............................C.C.C.C.C....................BBBB..........................", "...............C.C...............C.C........C.......BBBBBBBBBB.......C.C......C.C...............................", ".........C....BBBB......BBBB...C.....C.............................C.....C...BBBB......BBBB.....................", "....P...C.C..........^......................^..........^...E........................^.......................G...", "################################################################################################################", "################################################################################################################"], "speed": 183.0}, {"id": "stage5", "name": "스테이지 5: 성가대 연습실 앞", "grid": ["....................................................................................................................", "....................................................................................................................", "....................................................................................................................", "....................................................................................................................", "....................................................................................................................", "............................................C.C..........................................C.C........................", ".............................C.C...........BBBBB........C.C........C.C..................BBBBB.......................", ".........C.......CC.........BBBBB.....................C.....C....C.....C......CC....................................", "....P...C.C...................................E............................................E....................G...", "#################..#######..........##########################################..####################################", "#################..#######..........##########################################..####################################"], "speed": 187.5}, {"id": "stage6", "name": "스테이지 6: 교육관 옥상 정원", "grid": ["........................................................................................................................", "........................................................................................................................", "........................................................................................................................", ".....................................C.C..........................................C.C.............C.C...................", "....................................BBBBB...........C.C..........................BBBBB...........BBBBB..................", ".................C.C.C.C.C.........................BBBB...........C.C...................................................", "................BBBBBBBBBB.....................C.C...............BBBBB..................................................", ".........C.....................BBBB...........BBBB......BBBB................BBBB............BBBB........................", "....P...C.C........^...E..............^..............^..............E..............^...............^................G...", "########################################################################################################################", "########################################################################################################################"], "speed": 192.0}, {"id": "stage7", "name": "스테이지 7: 친교실 커피 브레이크", "grid": ["..........................................................................................................................", "..........................................................................................................................", "..........................................................................................................................", "..........................................................................................................................", "....................C.C.C................................................C.C.C.............C.C.C..........................", "...................BBBBBB.............................C.C.C.C.C.........BBBBBB............BBBBBB..........................", ".............................................C.......BBBBBBBBBB...........................................................", ".........C.........................CC.....................................................................................", "....P...C.C.......E.....E....................^..........^...E..........E.....E...........E.....E......................G...", "###################################..#####################################################################################", "###################################..#####################################################################################"], "speed": 196.5}, {"id": "stage8", "name": "스테이지 8: 수련회 버스 정류장", "grid": ["..............................................................................................................................", "..............................................................................................................................", "..............................................................................................................................", "..............................................................................................................................", "..................................................................C.C.........................................................", "...................................C.C...........................BBBB............................C.C..........................", ".....................C............BBBBB..........C.C.........C.C...................C............BBBBB.........................", ".........C......C...............................BBBBB.......BBBB......BBBB....C...............................................", "....P...C.C.....^....^.....^.........E.............................^..........^....^.....^.........E......................G...", "##############################################..........######################################################################", "##############################################..........######################################################################"], "speed": 201.0}, {"id": "stage9", "name": "스테이지 9: 소예배실 계단 오르기", "grid": ["................................................................................................................................", "................................................................................................................................", ".........................C.C....................................................................................................", "........................BBBB...........C.C..................................................C.C.................................", "....................C.C...............BBBBB................................................BBBBB................................", "...................BBBB........................................C.C..........C.C..........................C.C....................", "....................................................C.........BBBBB........BBBBB........................BBBBB...................", ".........C.....BBB...............BBBB.................................................BBBB......................................", "....P...C.C.............................^........................E............E..............^.............E................G...", "######################....#########################...##########################################################################", "######################....#########################...##########################################################################"], "speed": 205.5}, {"id": "stage10", "name": "스테이지 10: 찬양팀 리허설", "grid": ["....................................................................................................................................", "....................................................................................................................................", "....................................................................................................................................", "....................................................................................................................................", "....................................................................................................................................", ".......................C..................................................................C.........................................", "..................C...BBB..............C.C...........C.C........C........C.C.........C...BBB..............C.C.......................", ".........C.......BBB.......BBB........BBBBB........C.....C.............C.....C......BBB.......BBB........BBBBB......................", "....P...C.C...........................................^.........^.........^.....................................................G...", "################..............######..........#####################################..............######..........###################", "################..............######..........#####################################..............######..........###################"], "speed": 210.0}, {"id": "stage11", "name": "스테이지 11: 중고등부 체육관", "grid": ["......................................................................................................................................", "......................................................................................................................................", "......................................................................................................................................", "......................................................................................................................................", "..................................C.C.C...............................................................................................", ".................................BBBBBB..........C.C.C.C.C............................................................................", "..................C.............................BBBBBBBBBB........C..........C.............C..........C..........C....................", ".........C........#..........................................................#........................................................", "....P...C.C.......#....E........E.....E............^...E.....................#....E...............................................G...", "#################################################################...######################...########...########...###################", "#################################################################...######################...########...########...###################"], "speed": 214.5}, {"id": "stage12", "name": "스테이지 12: 도서관 책장 점프", "grid": ["..........................................................................................................................................", "..........................................................................................................................................", ".............................................................................C.C..........................................................", "........................................C.C.................................BBBB...........C.C............................................", "......................C................BBBBB............................C.C...............BBBBB...........................................", ".....................BB...C............................................BBBB...............................................................", "..................C......BB.............................C..................................................C..............................", ".........C.......BB...............BBBB.............C...............BBB...............BBBB.............C...................................", "....P...C.C..............................^.........^....^.....^.............................^.........^....^.....^....................G...", "################.............#############################################....############################################################", "################.............#############################################....############################################################"], "speed": 219.0}, {"id": "stage13", "name": "스테이지 13: 앞마당 분수대", "grid": ["............................................................................................................................................", "............................................................................................................................................", "............................................................................................................................................", "............................................................................................................................................", "........................C.C......................................................C.C...........................C.C..........................", "..................C.C..BBBB........C.C....................C.C.C.C.C........C.C..BBBB........C.C..........C.C..BBBB..........................", ".................BBBB.............BBBBB.........C........BBBBBBBBBB.......BBBB.............BBBBB........BBBB................................", ".........C..................................................................................................................................", "....P...C.C......^^^^^^^^^^..........E......................^...E.........^^^^^^^^^^..........E.........^^^^^^^^^^......................G...", "###############################################...##########################################################################################", "###############################################...##########################################################################################"], "speed": 223.5}, {"id": "stage14", "name": "스테이지 14: 종탑으로 가는 계단", "grid": ["................................................................................................................................................", "................................................................................................................................................", "...............................................C.C........................................C.C...............C.C.................................", "..........................C.C.................BBBB.......................................BBBB..............BBBB.................................", "....................C.C..BBBBB............C.C........................................C.C...............C.C......................................", "...................BBBB..................BBBB.......................................BBBB..............BBBB......................................", "...............................BBB........................C............C.C......................................................................", ".........C.....BBB...................BBB..................#..........C.....C....BBB...............BBB...........................................", "....P...C.C...............................................#....E........^...................................................................G...", "####################............############....#######################################....##############....###################################", "####################............############....#######################################....##############....###################################"], "speed": 228.0}, {"id": "stage15", "name": "스테이지 15: 노방전도 큰길", "grid": ["....................................................................................................................................................", "....................................................................................................................................................", "....................................................................................................................................................", "....................................................................................................................................................", "................................C.C.C..............................................C.C.C.............C.C.C.............C.C.C........................", "...............................BBBBBB.............................................BBBBBB............BBBBBB............BBBBBB........................", "..................CC...............................C..............C.C...............................................................................", ".........C....................................C..................BBBBB..............................................................................", "....P...C.C...................E.....E.........^....^.....^.......................E.....E...........E.....E...........E.....E....................G...", "#################....##########################################..........###########################################################################", "#################....##########################################..........###########################################################################"], "speed": 232.5}, {"id": "stage16", "name": "스테이지 16: 바자회 장터 질주", "grid": ["......................................................................................................................................................", "......................................................................................................................................................", "......................................................................................................................................................", "......................................................................................................................................................", "....................C.C.C...............................................C.C...........................................................................", "...................BBBBBB..........C.C.E.C.C......................C.C..BBBB.......C.C.E.C.C...........................................................", "..................................BBBBBBBBBB........C............BBBB............BBBBBBBBBB........C.............C....................................", ".........C..........................................#..............................................#.............#....................................", "....P...C.C.......E.....E............^...E..........#....E.......^^^^^^^^^^.........^...E..........#....E........#....E...........................G...", "######################################################################################################################################################", "######################################################################################################################################################"], "speed": 237.0}, {"id": "stage17", "name": "스테이지 17: 야외 예배 들판", "grid": ["..........................................................................................................................................................", "..........................................................................................................................................................", "..........................................................................................................................................................", "..............................................C.C......................................................................C.C................................", "........................................C.C..BBBBB..............C................................................C.C..BBBBB...............................", ".......................C...............BBBB....................BB...C...........................C...............BBBB......................................", "..................C...BBB..........................BBB......C......BB..........CC..........C...BBB..........................BBB......CC...................", ".........C.......BBB.......BBB.....BBB.....................BB.............................BBB.......BBB.....BBB...........................................", "....P...C.C...........................................................................................................................................G...", "################..............##########............######.............#######....#######..............##########............#######....##################", "################..............##########............######.............#######....#######..............##########............#######....##################"], "speed": 241.5}, {"id": "stage18", "name": "스테이지 18: 기도원 산책로", "grid": ["............................................................................................................................................................", "............................................................................................................................................................", ".......................................C.C..................................................................................................................", "......................................BBBB..................................................................................................................", "..................................C.C.......................................................................................................................", ".................................BBBB..............................C.C........................C.C...........................................................", "..................C....#.............................C............BBBBB.........C....#.......BBBBB............C.............C....#..........................", ".........C........#.BB.#.....BBB................C...............................#.BB.#...................C..................#.BB.#..........................", "....P...C.C.......#....#........................^....^^....^.........E..........#....#..........E........^....^^....^.......#....#......................G...", "####################################....####################################################################################################################", "####################################....####################################################################################################################"], "speed": 246.0}, {"id": "stage19", "name": "스테이지 19: 캠프파이어 밤길", "grid": ["................................................................................................................................................................", "................................................................................................................................................................", "................................................................................................................................................................", "......................................C.C.......................................................................................................................", "........................C.C..........BBBBB.......................C.C.C.............C.C.C.............C.C.C.................C.C..........C.C.C...................", "..................C.C..BBBB.....................................BBBBBB............BBBBBB............BBBBBB...........C.C..BBBB.........BBBBBB...................", ".................BBBB..............................CC...............................................................BBBB........................................", ".........C......................BBBB............................................................................................................................", "....P...C.C......^^^^^^^^^^............^.......................E.....E...E.......E.....E...E.......E.....E...E......^^^^^^^^^^........E.....E...E...........G...", "##################################################....##########################################################################################################", "##################################################....##########################################################################################################"], "speed": 250.5}, {"id": "stage20", "name": "스테이지 20: 여름성경학교 대축제!", "grid": ["......................................................................................................................................................................", "......................................................................................................................................................................", ".........................C.C.........................................................................................C.C..............................................", "........................BBBB....................................................................C.C.................BBBB..............................................", "....................C.C...................................C.C.C...........................C.C..BBBBB............C.C...................................................", "...................BBBB..................C...............BBBBBB..........................BBBB..................BBBB...................................................", "....................................C...BBB...............................C....#.....................BBB........................C....#................................", ".........C.....BBB.................BBB.......BBB..........................#.BB.#.....BBB...................BBB..................#.BB.#................................", "....P...C.C.............................................E.....E...E.......#....#................................................#....#............................G...", "######################....########..............##########################################............############....################################################", "######################....########..............##########################################............############....################################################"], "speed": 255.0}, {"id": "stage21", "name": "스테이지 21: 새벽 안개 다리", "grid": ["........................................................................................................................................................................", "........................................................................................................................................................................", "........................................................................................................................................................................", "........................................................................................................................................................................", "...........................................C...................................................C........................................................................", "..........................................BB...C..............................................BB...C....................................................................", ".................C.....C.....C.........C......BB.........C.........CC..........CC..........C......BB.........C.....C.....C........C.....C.....C.........................", ".........C............................BB..................................................BB............................................................................", "....P...C.C..............................................^^.........................................................................................................G...", "################...###...###...######.............################....########....#######.............######...###...###...######...###...###...########################", "################...###...###...######.............################....########....#######.............######...###...###...######...###...###...########################"], "speed": 259.5}, {"id": "stage22", "name": "스테이지 22: 비 오는 날 우산 점프", "grid": ["..........................................................................................................................................................................", "..........................................................................................................................................................................", "..........................................................................................................................................................................", "..........................................................................................................................................................................", "........................C.C............C...............................................C.C............C..................C................................................", "..................C.C..BBBB...........BB...C..........C.C........................C.C..BBBB...........BB...C.............BB...C..........C.C..........C.C..................", ".................BBBB..............C......BB.........BBBBB.........C....#.......BBBB..............C......BB..........C......BB.........BBBBB........BBBBB.................", ".........C........................BB...............................#.BB.#........................BB.................BB....................................................", "....P...C.C......^^^^^^^^^^.............................E..........#....#.......^^^^^^^^^^................................................E............E..............G...", "#################################.............##################################################.............######.............##########################################", "#################################.............##################################################.............######.............##########################################"], "speed": 264.0}, {"id": "stage23", "name": "스테이지 23: 찬양 집회 무대 뒤", "grid": ["..............................................................................................................................................................................", "..............................................................................................................................................................................", "..............................................................................................................................................................................", "............................................................C.C......................................................C.C......................................................", "....................................C.C.C.............C.C..BBBBB.............................C.C.C.............C.C..BBBBB.....................................................", ".................C.C.E.C.C.........BBBBBB............BBBB...................................BBBBBB............BBBB.................................C.C.E.C.C..................", "................BBBBBBBBBB.......................................BBB.........C............................................BBB.........C...........BBBBBBBBBB..................", ".........C.......................................BBB....................C.................................BBB....................C............................................", "....P...C.C........^...E..........E.....E...E...........................^....^^....^.......E.....E...E...........................^....^^....^........^...E................G...", "######################################################............#############################################............###################################################", "######################################################............#############################################............###################################################"], "speed": 268.5}, {"id": "stage24", "name": "스테이지 24: 산상 기도원 정상", "grid": ["................................................................................................................................................................................", "................................................................................................................................................................................", ".......................................C.C..............................................................C.C...............C.C...................................................", "......................................BBBB.............................................................BBBB..............BBBB...................................................", "..................................C.C..............................................................C.C...............C.C........................................................", ".................................BBBB.............................................................BBBB..............BBBB........................................................", "..................C....#.........................C.....C.....C.........CC..........C....#............................................CC..........CC.............................", ".........C........#.BB.#.....BBB...................................................#.BB.#.....BBB...............BBB.............................................................", "....P...C.C.......#....#...........................................................#....#...................................................................................G...", "####################################....########...###...###...#######....###########################....##############....#########....########....############################", "####################################....########...###...###...#######....###########################....##############....#########....########....############################"], "speed": 273.0}, {"id": "stage25", "name": "스테이지 25: 연합 수련회 결승전", "grid": ["....................................................................................................................................................................................", "....................................................................................................................................................................................", "....................................................................................................................................................................................", "..........................C.C.......................................................................................................................................................", "....................C.C..BBBBB................................C.C.C.................C.C..........C.C.C.................C.C..............C.C.........................................", "...................BBBB......................C...............BBBBBB...........C.C..BBBB.........BBBBBB...........C.C..BBBB........C.C..BBBB.............C...........................", "...............................BBB......C...BBB..............................BBBB...............................BBBB.............BBBB..............C...BBB..........................", ".........C.....BBB.....................BBB.......BBB..............................................................................................BBB.......BBB.....................", "....P...C.C.................................................E.....E...E......^^^^^^^^^^........E.....E...E......^^^^^^^^^^.......^^^^^^^^^^.....................................G...", "####################............######..............#############################################################################################..............#####################", "####################............######..............#############################################################################################..............#####################"], "speed": 277.5}, {"id": "stage26", "name": "스테이지 26: 시험의 광야", "grid": ["......................................................................................................................................................................................", "......................................................................................................................................................................................", "......................................................................................................................................................................................", "......................................................................................................................................................................................", "..........................................................................C..................C...................................C..................C.................................", ".........................................................................BB...C.............BB...C..............................BB...C.............BB...C.............................", ".....................C............C.....C.....C.........C....#........C......BB..........C......BB.............C.............C......BB..........C......BB.............................", ".........C......C.......................................#.BB.#.......BB.................BB................C.................BB.................BB.....................................", "....P...C.C.....^....^^....^...............^............#....#............................................^....^^....^............................................................G...", "#################################...###...###...####################.............######.............#######################.............######.............###########################", "#################################...###...###...####################.............######.............#######################.............######.............###########################"], "speed": 282.0}, {"id": "stage27", "name": "스테이지 27: 요단강 징검다리", "grid": ["..........................................................................................................................................................................................", "..........................................................................................................................................................................................", "..........................................................................................................................................................................................", "...............................................................................C.C...................C.C........................................C.C.......................................", ".........................................................................C.C..BBBBB............C.C..BBBBB.................................C.C..BBBBB......................................", "............................................C...........................BBBB..................BBBB.......................................BBBB.............................................", ".................C.....C.....C.........C...BBB.............CC.......................BBB...................BBB.....C.....C.....C......................BBB..................................", ".........C............................BBB.......BBB.................BBB...................BBB........................................BBB..................................................", "....P...C.C...............^................................................................................................^..........................................................G...", "################...###...###...######..............#######....###########............##########............######...###...###...##########............####################################", "################...###...###...######..............#######....###########............##########............######...###...###...##########............####################################"], "speed": 286.5}, {"id": "stage28", "name": "스테이지 28: 여리고 성벽 돌파", "grid": ["............................................................................................................................................................................................", "............................................................................................................................................................................................", ".........................................................C.C................................C.C...............C.C...............C.C...............C.C...............C.C.....................", "........................................................BBBB...............................BBBB..............BBBB..............BBBB..............BBBB..............BBBB.....................", "..................................C.C.C.............C.C...................C.C..........C.C...............C.C...............C.C...............C.C...............C.C..........................", ".................................BBBBBB............BBBB.............C.C..BBBB.........BBBB..............BBBB..............BBBB..............BBBB..............BBBB..........................", "..................C....#...........................................BBBB.....................................................................................................................", ".........C........#.BB.#.......................BBB................................BBB...............BBB...............BBB...............BBB...............BBB...............................", "....P...C.C.......#....#........E.....E...E........................^^^^^^^^^^...........................................................................................................G...", "######################################################....###############################....##############....##############....##############....##############....#######################", "######################################################....###############################....##############....##############....##############....##############....#######################"], "speed": 291.0}, {"id": "stage29", "name": "스테이지 29: 시온산 정상 도전", "grid": ["................................................................................................................................................................................................", "................................................................................................................................................................................................", "................................................................................................................................................................................................", "..........................C.C................................................................................................................C.C................................................", "....................C.C..BBBBB..............C...................................................C.C.C..................................C.C..BBBBB............C.C.C..............................", "...................BBBB....................BB...C..............................................BBBBBB.................................BBBB..................BBBBBB..............................", "...............................BBB......C......BB..........C....#.......C.....C.....C..........................C.....C.....C......................BBB...........................................", ".........C.....BBB.....................BB..................#.BB.#.................................................................BBB...........................................................", "....P...C.C................................................#....#................^............E.....E...E...............^..................................E.....E...E......................G...", "####################............######.............####################...###...###...########################...###...###...##########............#############################################", "####################............######.............####################...###...###...########################...###...###...##########............#############################################"], "speed": 295.5}, {"id": "stage30", "name": "스테이지 30: 은혜샘물 그랜드 피날레!", "grid": ["............................................................................................................................................................................................................", "............................................................................................................................................................................................................", ".........................C.C................................................................................................................................................................................", "........................BBBB...................................................................C.C..........................................................................................................", "....................C.C.....................................................C.C..........C.C..BBBBB.................................C.C.C.................C.C..........C.C.C................................", "...................BBBB................................C..............C.C..BBBB.........BBBB.......................................BBBBBB...........C.C..BBBB.........BBBBBB................................", "....................................C....#........C...BBB............BBBB...........................BBB.....C.....C.....C..........................BBBB.....................................................", ".........C.....BBB..................#.BB.#.......BBB.......BBB......................BBB.....................................................................................................................", "....P...C.C.........................#....#...........................^^^^^^^^^^......................................^............E.....E...E......^^^^^^^^^^........E.....E...E........................G...", "######################....######################..............###########################............######...###...###...##################################################################################", "######################....######################..............###########################............######...###...###...##################################################################################"], "speed": 300.0}]};
+
+    const CFG = GAME_BUNDLE.config;
+    const ASSETS_DATA = GAME_BUNDLE.assets;
+    const STAGES = GAME_BUNDLE.stages;
+
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    const H = CFG.canvas_height || 540;
+    let W = CFG.canvas_width || 960;
+    const TILE = CFG.tile_size || 48;
+
+    function resizeCanvas() {
+      const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+      W = Math.max(640, Math.round(H * aspect));
+      canvas.width = W;
+      canvas.height = H;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    // -------------------------------------------------------------------------
+    // 이미지 로더 (레이어 1 배경 + 레이어 2 캐릭터/벽/장애물/적/코인/골인)
+    // -------------------------------------------------------------------------
+    const images = {};
+    function loadImages() {
+      const entries = Object.entries(ASSETS_DATA);
+      return Promise.all(entries.map(([key, src]) => new Promise((resolve) => {
+        if (!src) { images[key] = null; resolve(); return; }
+        const img = new Image();
+        img.onload = () => { images[key] = img; resolve(); };
+        img.onerror = () => { images[key] = null; resolve(); };
+        img.src = src;
+      })));
+    }
+
+    // -------------------------------------------------------------------------
+    // 8비트 레트로 효과음 (외부 오디오 파일 없이 Web Audio API로 생성)
+    // -------------------------------------------------------------------------
+    let audioCtx = null;
+    function beep(freq, dur, type = 'square', gainVal = 0.08, slideTo = null) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        const now = audioCtx.currentTime;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+        gain.gain.setValueAtTime(gainVal, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + dur);
+      } catch (_) { }
+    }
+    const sfx = {
+      jump: () => beep(320, 0.14, 'square', 0.07, 680),
+      doubleJump: () => beep(460, 0.14, 'triangle', 0.09, 920),
+      coin: () => { beep(987, 0.07, 'square', 0.07); setTimeout(() => beep(1318, 0.14, 'square', 0.07), 65); },
+      stomp: () => beep(240, 0.12, 'sawtooth', 0.08, 520),
+      hit: () => beep(220, 0.28, 'sawtooth', 0.10, 70),
+      clear: () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, 0.15, 'square', 0.08), i * 105)),
+      gameover: () => [392, 330, 262, 196].forEach((f, i) => setTimeout(() => beep(f, 0.22, 'sawtooth', 0.08), i * 160)),
+    };
+
+    // -------------------------------------------------------------------------
+    // 키 입력 (키보드 + 게임패드/조이스틱 통합 지원)
+    // -------------------------------------------------------------------------
+    const kbKeys = { left: false, right: false, dash: false };
+    const padKeys = { left: false, right: false, dash: false };
+    let jumpPressedBuffer = 0;
+
+    // 게임패드 엣지 트리거 상태 (진입 직후 잔여 입력 방지 포함)
+    const padPrev = { jump: true, start: true, pause: true, left: false, right: false, back: false };
+    const padReadyAt = performance.now() + 350;
+    let selectedStage = 0;
+
+    function changeSelectedStage(delta) {
+      selectedStage = (selectedStage + delta + STAGES.length) % STAGES.length;
+      loadStage(selectedStage);
+      sfx.coin();
+    }
+
+    function triggerJump() { jumpPressedBuffer = 0.14; }
+
+    function pollGamepad() {
+      const raw =
+        (typeof navigator.getGamepads === 'function' && navigator.getGamepads()) ||
+        (typeof navigator.webkitGetGamepads === 'function' && navigator.webkitGetGamepads()) ||
+        [];
+
+      let left = false, right = false, dash = false;
+      let jumpHeld = false, startOnlyHeld = false, pauseHeld = false, backHeld = false;
+      let navLeft = false, navRight = false;
+
+      for (let i = 0; i < raw.length; i++) {
+        const gp = raw[i];
+        if (!gp || gp.connected === false) continue;
+
+        const ax0 = gp.axes[0] || 0;
+        const ax1 = gp.axes[1] || 0;
+
+        // 좌/우 이동 (좌측 스틱 + D-Pad)
+        if (ax0 < -0.25 || gp.buttons[14]?.pressed) left = true;
+        if (ax0 > 0.25 || gp.buttons[15]?.pressed) right = true;
+        if (ax0 < -0.45 || gp.buttons[14]?.pressed || gp.buttons[4]?.pressed) navLeft = true;
+        if (ax0 > 0.45 || gp.buttons[15]?.pressed || gp.buttons[5]?.pressed) navRight = true;
+
+        // 점프 (물리적 A = buttons[1], D-Pad 위 = buttons[12], 스틱 위)
+        if (gp.buttons[1]?.pressed || gp.buttons[12]?.pressed || ax1 < -0.65) {
+          jumpHeld = true;
+        }
+
+        // 대시 (물리적 X = buttons[0], B = buttons[2], RB = buttons[5], RT = buttons[7])
+        if (
+          gp.buttons[0]?.pressed ||
+          gp.buttons[2]?.pressed ||
+          gp.buttons[5]?.pressed ||
+          (gp.buttons[7]?.value || 0) > 0.3
+        ) {
+          dash = true;
+        }
+
+        // 뒤로가기/타이틀 (물리적 B = buttons[2])
+        if (gp.buttons[2]?.pressed) backHeld = true;
+
+        const selectHeld = Boolean(gp.buttons[8]?.pressed);
+        const rawStart = Boolean(gp.buttons[9]?.pressed);
+
+        // Start 단독 입력 (Select + Start 런처 메뉴 호출과 충돌 방지)
+        if (rawStart && !selectHeld) {
+          startOnlyHeld = true;
+          pauseHeld = true;
+        }
+
+        // 물리적 Y = buttons[3] 으로도 일시정지 가능
+        if (gp.buttons[3]?.pressed) {
+          pauseHeld = true;
+        }
+      }
+
+      padKeys.left = left;
+      padKeys.right = right;
+      padKeys.dash = dash;
+
+      const ready = performance.now() >= padReadyAt;
+
+      if (ready) {
+        if (state === 'title') {
+          if (navLeft && !padPrev.left) changeSelectedStage(-1);
+          else if (navRight && !padPrev.right) changeSelectedStage(1);
+        }
+
+        if (backHeld && !padPrev.back && (state === 'gameover' || state === 'allclear' || state === 'paused')) {
+          selectedStage = stageIndex;
+          loadStage(selectedStage);
+          state = 'title';
+        } else if (pauseHeld && !padPrev.pause) {
+          if (state === 'playing') state = 'paused';
+          else if (state === 'paused') state = 'playing';
+          else if (startOnlyHeld) {
+            if (state === 'title') startGame(selectedStage);
+            else if (state === 'gameover') startGame(stageIndex);
+            else if (state === 'allclear') startGame(0);
+            else if (state === 'clear') nextStage();
+          }
+        } else if (jumpHeld && !padPrev.jump) {
+          if (state === 'title') startGame(selectedStage);
+          else if (state === 'gameover') startGame(stageIndex);
+          else if (state === 'allclear') startGame(0);
+          else if (state === 'playing') triggerJump();
+          else if (state === 'clear') nextStage();
+          else if (state === 'paused') state = 'playing';
+        }
+      }
+
+      padPrev.jump = jumpHeld;
+      padPrev.start = startOnlyHeld;
+      padPrev.pause = pauseHeld;
+      padPrev.left = navLeft;
+      padPrev.right = navRight;
+      padPrev.back = backHeld;
+    }
+
+    window.addEventListener('keydown', (e) => {
+      const k = e.key;
+      if (k === 'Escape') {
+        e.preventDefault();
+        window.parent?.postMessage({ type: 'ARCADE_OPEN_MENU' }, '*');
+        return;
+      }
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(k)) {
+        e.preventDefault();
+      }
+      if (state === 'title') {
+        if (k === 'ArrowLeft' || k === 'a' || k === 'A') {
+          changeSelectedStage(-1);
+          return;
+        }
+        if (k === 'ArrowRight' || k === 'd' || k === 'D') {
+          changeSelectedStage(1);
+          return;
+        }
+      }
+      if (k === 'ArrowLeft' || k === 'a' || k === 'A') kbKeys.left = true;
+      if (k === 'ArrowRight' || k === 'd' || k === 'D') kbKeys.right = true;
+      if (k === '2' || k === 'Shift') kbKeys.dash = true;
+
+      if (k === 'ArrowUp' || k === '1' || k === ' ' || k === 'w' || k === 'W') {
+        if (state === 'title') startGame(selectedStage);
+        else if (state === 'playing') triggerJump();
+        else if (state === 'clear') nextStage();
+        else if (state === 'gameover') startGame(stageIndex);
+        else if (state === 'allclear') startGame(0);
+      }
+      if (k === '3' || k === 'Enter') {
+        if (state === 'title') startGame(selectedStage);
+        else if (state === 'gameover') startGame(stageIndex);
+        else if (state === 'allclear') startGame(0);
+        else if (state === 'clear') nextStage();
+        else if (state === 'paused') state = 'playing';
+      }
+      if (k === 'Backspace' && (state === 'gameover' || state === 'allclear' || state === 'paused')) {
+        selectedStage = stageIndex;
+        loadStage(selectedStage);
+        state = 'title';
+      }
+      if (k === '4' || k === 'p' || k === 'P') {
+        if (state === 'playing') state = 'paused';
+        else if (state === 'paused') state = 'playing';
+      }
+      if (k === 'f' || k === 'F') {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => { });
+        } else if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => { });
+        }
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      const k = e.key;
+      if (k === 'ArrowLeft' || k === 'a' || k === 'A') kbKeys.left = false;
+      if (k === 'ArrowRight' || k === 'd' || k === 'D') kbKeys.right = false;
+      if (k === '2' || k === 'Shift') kbKeys.dash = false;
+    });
+
+    // -------------------------------------------------------------------------
+    // 게임 상태 & 맵 파싱
+    // -------------------------------------------------------------------------
+    let state = 'title'; // title | playing | paused | clear | gameover | allclear
+    let stageIndex = 0;
+    let score = 0;
+    let totalCoins = 0;
+    let lives = CFG.lives || 3;
+    let cameraX = 0;
+    let worldWidth = W;
+    let worldHeight = H;
+    let elapsed = 0;
+
+    let solids = [];      // {x, y, w, h}  (# 완전 벽/바닥)
+    let platforms = [];   // {x, y, w, h}  (B 아래에서 통과 가능한 공중 발판)
+    let obstacles = [];   // {x, y, w, h, drawX, drawY}
+    let enemies = [];     // {x, y, w, h, vx, vy, alive}
+    let coins = [];       // {x, y, w, h, drawX, drawY, collected}
+    let goals = [];       // {x, y, w, h}
+    let particles = [];   // {x, y, vx, vy, life, color, size}
+    let player = null;
+    let currentStageSpeed = CFG.scroll_speed || 175;
+
+    function spawnParticles(x, y, color, count = 8) {
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + Math.random() * 0.5;
+        const spd = 60 + Math.random() * 140;
+        particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 60,
+          life: 0.35 + Math.random() * 0.2,
+          maxLife: 0.55,
+          color,
+          size: 4 + Math.random() * 4,
+        });
+      }
+    }
+
+    function loadStage(idx) {
+      stageIndex = idx;
+      const st = STAGES[idx];
+      const rows = st.grid;
+      const numRows = rows.length;
+      const numCols = Math.max(...rows.map(r => r.length));
+      worldWidth = Math.max(W, numCols * TILE);
+      worldHeight = Math.max(H, numRows * TILE);
+      const yOffset = H - numRows * TILE; // 바닥이 화면 하단에 딱 맞도록 정렬
+
+      solids = [];
+      platforms = [];
+      obstacles = [];
+      enemies = [];
+      coins = [];
+      goals = [];
+      particles = [];
+      currentStageSpeed = st.speed || CFG.scroll_speed || 175;
+      let spawnX = TILE * 3;
+      let spawnY = yOffset + (numRows - 3) * TILE;
+
+      for (let r = 0; r < numRows; r++) {
+        const row = rows[r];
+        for (let c = 0; c < row.length; c++) {
+          const ch = row[c];
+          const x = c * TILE;
+          const y = yOffset + r * TILE;
+          if (ch === '#') solids.push({ x, y, w: TILE, h: TILE });
+          else if (ch === 'B') platforms.push({ x, y, w: TILE, h: TILE });
+          else if (ch === '^') obstacles.push({ x: x + 12, y: y + 18, w: TILE - 24, h: TILE - 18, drawX: x, drawY: y });
+          else if (ch === 'E') enemies.push({ x: x + 4, y: y + 6, w: TILE - 8, h: TILE - 6, vx: -75, vy: 0, alive: true });
+          else if (ch === 'C') coins.push({ x: x + 8, y: y + 8, w: TILE - 16, h: TILE - 16, drawX: x, drawY: y, collected: false });
+          else if (ch === 'G') goals.push({ x, y: y - TILE * 0.5, w: TILE, h: TILE * 1.5 });
+          else if (ch === 'P') { spawnX = x; spawnY = y; }
+        }
+      }
+
+      player = {
+        x: spawnX,
+        y: spawnY,
+        w: Math.round(TILE * 0.76),
+        h: Math.round(TILE * 0.92),
+        vx: 0,
+        vy: 0,
+        onGround: false,
+        coyote: 0,
+        jumpsLeft: CFG.max_jumps || 2,
+        facing: 1,
+        invuln: 0,
+      };
+      cameraX = Math.max(0, spawnX - W * 0.25);
+      jumpPressedBuffer = 0;
+    }
+
+    function startGame(idx = 0) {
+      score = 0;
+      totalCoins = 0;
+      lives = CFG.lives || 3;
+      loadStage(idx);
+      state = 'playing';
+    }
+
+    function nextStage() {
+      if (stageIndex + 1 < STAGES.length) {
+        loadStage(stageIndex + 1);
+        state = 'playing';
+      } else {
+        state = 'allclear';
+      }
+    }
+
+    function aabb(a, b) {
+      return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+    }
+
+    function hurtPlayer(fallOut = false) {
+      if (player.invuln > 0 && !fallOut) return;
+      lives -= 1;
+      sfx.hit();
+      spawnParticles(player.x + player.w / 2, player.y + player.h / 2, '#ef4444', 12);
+      if (lives <= 0) {
+        state = 'gameover';
+        sfx.gameover();
+        return;
+      }
+      if (fallOut) {
+        // 낙사 시 현재 카메라 근처 실제 바닥(#)이 있는 안전한 X 위치를 찾아 부활
+        let safeX = Math.min(worldWidth - TILE * 3, cameraX + W * 0.32);
+        for (let offset = 0; offset < W * 0.55; offset += TILE * 0.5) {
+          const testX = Math.min(worldWidth - TILE * 3, cameraX + W * 0.25 + offset);
+          const hasFloor = solids.some(s => testX + player.w * 0.5 >= s.x && testX + player.w * 0.5 <= s.x + s.w);
+          if (hasFloor) { safeX = testX; break; }
+        }
+        player.x = safeX;
+        player.y = 48;
+        player.vx = 0;
+        player.vy = 0;
+        player.jumpsLeft = CFG.max_jumps || 2;
+      } else {
+        player.vy = -420;
+      }
+      player.invuln = 1.8;
+    }
+
+    // -------------------------------------------------------------------------
+    // 물리 & 자동 스크롤 업데이트
+    // -------------------------------------------------------------------------
+    function update(dt) {
+      elapsed += dt;
+      pollGamepad();
+      if (state !== 'playing') return;
+
+      const moveLeft = kbKeys.left || padKeys.left;
+      const moveRight = kbKeys.right || padKeys.right;
+      const dashHeld = kbKeys.dash || padKeys.dash;
+
+      const scrollSpd = CFG.auto_scroll ? currentStageSpeed : 0;
+      const moveSpd = dashHeld ? (CFG.dash_speed || 420) : (CFG.player_move_speed || 280);
+
+      // 1) 카메라 스크롤
+      const maxCamX = Math.max(0, worldWidth - W);
+      if (CFG.auto_scroll) {
+        cameraX = Math.min(maxCamX, cameraX + scrollSpd * dt);
+      } else {
+        const targetCam = Math.max(0, Math.min(maxCamX, player.x - W * 0.35));
+        cameraX += (targetCam - cameraX) * Math.min(1, dt * 8);
+      }
+
+      // 2) 플레이어 좌우 이동 (자동 스크롤 속도와 1:1 맞춰 뒤로 밀리지 않게!)
+      let desiredVx = CFG.auto_scroll && cameraX < maxCamX ? scrollSpd : 0;
+      if (moveLeft) {
+        desiredVx = CFG.auto_scroll ? -moveSpd * 0.55 : -moveSpd;
+        player.facing = -1;
+      } else if (moveRight) {
+        desiredVx = Math.max(scrollSpd + 140, moveSpd);
+        player.facing = 1;
+      } else if (CFG.auto_scroll) {
+        // 카메라 끝부분에 도달했을 때도 가만히 있지 않고 골인까지 계속 달림
+        if (cameraX >= maxCamX) desiredVx = scrollSpd * 0.85;
+        player.facing = 1;
+      }
+      player.vx = desiredVx;
+
+      // 3) 점프 버퍼 & 코요테 타임 (조작감 향상)
+      if (jumpPressedBuffer > 0) jumpPressedBuffer -= dt;
+      if (player.onGround) {
+        player.coyote = 0.1;
+        player.jumpsLeft = CFG.max_jumps || 2;
+      } else {
+        player.coyote = Math.max(0, player.coyote - dt);
+      }
+
+      if (jumpPressedBuffer > 0 && (player.coyote > 0 || player.jumpsLeft > 0)) {
+        const isFirst = player.coyote > 0;
+        player.vy = -(CFG.jump_force || 650) * (isFirst ? 1.0 : 0.9);
+        player.onGround = false;
+        player.coyote = 0;
+        player.jumpsLeft = Math.max(0, player.jumpsLeft - 1);
+        jumpPressedBuffer = 0;
+        isFirst ? sfx.jump() : sfx.doubleJump();
+        spawnParticles(player.x + player.w / 2, player.y + player.h, '#ffffff', 6);
+      }
+
+      // 4) X축 이동 및 벽 충돌
+      player.x += player.vx * dt;
+      if (CFG.auto_scroll) {
+        if (player.x + player.w > cameraX + W - 16) {
+          player.x = cameraX + W - 16 - player.w;
+        }
+      } else if (player.x + player.w > worldWidth - 16) {
+        player.x = worldWidth - 16 - player.w;
+      }
+      if (player.x < 0) player.x = 0;
+
+      for (const s of solids) {
+        if (aabb(player, s)) {
+          if (player.vx > 0) player.x = s.x - player.w;
+          else if (player.vx < 0) player.x = s.x + s.w;
+        }
+      }
+
+      // 5) Y축 중력 및 바닥/천장 + 원웨이 공중 발판(B) 충돌
+      const prevBottom = player.y + player.h;
+      player.vy += (CFG.gravity || 1700) * dt;
+      if (player.vy > 1100) player.vy = 1100;
+      player.y += player.vy * dt;
+      player.onGround = false;
+
+      for (const s of solids) {
+        if (aabb(player, s)) {
+          if (player.vy > 0) {
+            player.y = s.y - player.h;
+            player.vy = 0;
+            player.onGround = true;
+          } else if (player.vy < 0) {
+            player.y = s.y + s.h;
+            player.vy = 0;
+          }
+        }
+      }
+
+      // 공중 발판(B): 떨어질 때 위에서 착지할 때만 밟고, 아래에서 점프할 땐 통과!
+      if (player.vy >= 0) {
+        for (const p of platforms) {
+          if (
+            player.x + player.w > p.x + 4 &&
+            player.x < p.x + p.w - 4 &&
+            prevBottom <= p.y + 8 &&
+            player.y + player.h >= p.y
+          ) {
+            player.y = p.y - player.h;
+            player.vy = 0;
+            player.onGround = true;
+          }
+        }
+      }
+
+      // 6) 자동 스크롤 화면 왼쪽 밀림 / 낙사 처리
+      if (player.invuln > 0) player.invuln = Math.max(0, player.invuln - dt);
+      if (CFG.auto_scroll && player.x + player.w < cameraX - 8) {
+        hurtPlayer(true);
+      }
+      if (player.y > H + 80) {
+        hurtPlayer(true);
+      }
+
+      // 7) 장애물(가시) 충돌
+      for (const o of obstacles) {
+        if (aabb(player, o)) hurtPlayer(false);
+      }
+
+      // 8) 움직이는 적 업데이트 & 밟기 판정
+      for (const e of enemies) {
+        if (!e.alive) continue;
+        // 화면 근처에 왔을 때만 활성화
+        if (e.x > cameraX + W + TILE * 2 || e.x + e.w < cameraX - TILE * 2) continue;
+
+        e.x += e.vx * dt;
+        for (const s of solids) {
+          if (aabb(e, s)) {
+            if (e.vx > 0) { e.x = s.x - e.w; e.vx = -Math.abs(e.vx); }
+            else { e.x = s.x + s.w; e.vx = Math.abs(e.vx); }
+          }
+        }
+        e.vy += (CFG.gravity || 1750) * dt;
+        e.y += e.vy * dt;
+        for (const s of solids) {
+          if (aabb(e, s) && e.vy > 0) {
+            e.y = s.y - e.h;
+            e.vy = 0;
+          }
+        }
+
+        if (aabb(player, e)) {
+          // 위에서 밟으면 처치!
+          if (player.vy > 40 && (player.y + player.h - player.vy * dt) <= e.y + e.h * 0.55) {
+            e.alive = false;
+            player.vy = -(CFG.jump_force || 650) * 0.68;
+            player.jumpsLeft = Math.max(player.jumpsLeft, 1);
+            score += 100;
+            sfx.stomp();
+            spawnParticles(e.x + e.w / 2, e.y + e.h / 2, '#f97316', 10);
+          } else {
+            hurtPlayer(false);
+          }
+        }
+      }
+
+      // 9) 코인 수집
+      for (const c of coins) {
+        if (!c.collected && aabb(player, c)) {
+          c.collected = true;
+          score += 50;
+          totalCoins += 1;
+          sfx.coin();
+          spawnParticles(c.x + c.w / 2, c.y + c.h / 2, '#facc15', 8);
+        }
+      }
+
+      // 10) 골인 판정
+      for (const g of goals) {
+        if (aabb(player, g)) {
+          score += 300;
+          sfx.clear();
+          spawnParticles(g.x + g.w / 2, g.y + g.h / 2, '#38bdf8', 18);
+          state = stageIndex + 1 < STAGES.length ? 'clear' : 'allclear';
+        }
+      }
+
+      // 11) 파티클 업데이트
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 450 * dt;
+        p.life -= dt;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 렌더링: 레이어 1 (배경 스크롤) -> 레이어 2 (맵/장애물/캐릭터) -> HUD
+    // -------------------------------------------------------------------------
+    function drawLayer1Background() {
+      const bg = images.bg;
+      if (bg) {
+        const scale = H / bg.height;
+        const drawW = Math.ceil(bg.width * scale);
+        const offset = -((cameraX * (CFG.bg_parallax || 0.35)) % drawW);
+        for (let x = offset - drawW; x < W + drawW; x += drawW) {
+          ctx.drawImage(bg, Math.floor(x), 0, drawW + 1, H);
+        }
+      } else {
+        const grad = ctx.createLinearGradient(0, 0, 0, H);
+        grad.addColorStop(0, CFG.sky_top_color || '#bae6fd');
+        grad.addColorStop(1, CFG.sky_bottom_color || '#ffffff');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+      }
+    }
+
+    function drawSpriteOrBox(img, x, y, w, h, fallbackColor) {
+      if (img) ctx.drawImage(img, x, y, w, h);
+      else {
+        ctx.fillStyle = fallbackColor;
+        ctx.fillRect(x, y, w, h);
+      }
+    }
+
+    function drawLayer2World() {
+      ctx.save();
+      ctx.translate(-Math.floor(cameraX), 0);
+
+      // 바닥 & 벽 (#)
+      for (const s of solids) {
+        if (s.x + s.w < cameraX - TILE || s.x > cameraX + W + TILE) continue;
+        drawSpriteOrBox(images.wall, s.x, s.y, s.w, s.h, '#16a34a');
+      }
+
+      // 공중 발판 (B)
+      for (const p of platforms) {
+        if (p.x + p.w < cameraX - TILE || p.x > cameraX + W + TILE) continue;
+        drawSpriteOrBox(images.brick || images.wall, p.x, p.y, p.w, p.h, '#ea580c');
+      }
+
+      // 장애물 (가시)
+      for (const o of obstacles) {
+        if (o.drawX + TILE < cameraX - TILE || o.drawX > cameraX + W + TILE) continue;
+        drawSpriteOrBox(images.obstacle, o.drawX, o.drawY, TILE, TILE, '#ef4444');
+      }
+
+      // 코인 (둥둥 떠다니는 애니메이션)
+      const bob = Math.sin(elapsed * 5) * 4;
+      for (const c of coins) {
+        if (c.collected) continue;
+        if (c.drawX + TILE < cameraX - TILE || c.drawX > cameraX + W + TILE) continue;
+        drawSpriteOrBox(images.coin, c.drawX, c.drawY + bob, TILE, TILE, '#facc15');
+      }
+
+      // 골인 깃발
+      for (const g of goals) {
+        drawSpriteOrBox(images.goal, g.x, g.y, g.w, g.h, '#1b75bc');
+      }
+
+      // 움직이는 적
+      for (const e of enemies) {
+        if (!e.alive) continue;
+        if (e.x + e.w < cameraX - TILE || e.x > cameraX + W + TILE) continue;
+        drawSpriteOrBox(images.enemy || images.obstacle, e.x - 4, e.y - 4, TILE, TILE, '#9a3412');
+      }
+
+      // 캐릭터 (피격 무적 중 깜빡임 + 좌우 반전 + 달리기/점프 애니메이션)
+      if (player && (player.invuln <= 0 || Math.floor(elapsed * 18) % 2 === 0)) {
+        ctx.save();
+        const drawSize = Math.round(TILE * 1.18);
+        const drawX = player.x - (drawSize - player.w) / 2;
+        const drawY = player.y - (drawSize - player.h) + 2;
+        let sprite = images.player;
+        if (!player.onGround && images.player_jump) {
+          sprite = images.player_jump;
+        } else if (Math.abs(player.vx) > 20 && images.player_run2 && Math.floor(elapsed * 10) % 2 === 1) {
+          sprite = images.player_run2;
+        }
+        if (player.facing < 0) {
+          ctx.translate(drawX + drawSize / 2, drawY);
+          ctx.scale(-1, 1);
+          drawSpriteOrBox(sprite, -drawSize / 2, 0, drawSize, drawSize, '#1b75bc');
+        } else {
+          drawSpriteOrBox(sprite, drawX, drawY, drawSize, drawSize, '#1b75bc');
+        }
+        ctx.restore();
+      }
+
+      // 파티클
+      for (const p of particles) {
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, p.size, p.size);
+      }
+      ctx.globalAlpha = 1;
+      ctx.restore();
+    }
+
+    function drawHUD() {
+      // 상단 깔끔한 반투명 바
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      ctx.fillRect(16, 14, W - 32, 46);
+      ctx.strokeStyle = 'rgba(27, 117, 188, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(16, 14, W - 32, 46);
+
+      ctx.fillStyle = '#0f3c66';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      const stName = STAGES[stageIndex] ? STAGES[stageIndex].name : `STAGE ${stageIndex + 1}`;
+      ctx.fillText(`STAGE ${stageIndex + 1}/${STAGES.length}  ${stName}`, 32, 37);
+
+      ctx.textAlign = 'center';
+      ctx.fillText(`SCORE ${score}   ·   COIN ${totalCoins}`, W / 2 + 40, 37);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#e11d48';
+      ctx.fillText('♥'.repeat(Math.max(0, lives)), W - 32, 37);
+
+      // 진행도 바 (하단 얇은 게이지)
+      const prog = Math.max(0, Math.min(1, (player ? player.x : 0) / Math.max(1, worldWidth - TILE * 3)));
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.2)';
+      ctx.fillRect(16, H - 14, W - 32, 6);
+      ctx.fillStyle = CFG.accent_color || '#1b75bc';
+      ctx.fillRect(16, H - 14, (W - 32) * prog, 6);
+    }
+
+    function drawRoundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function drawOverlay(title, sub1, sub2) {
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.52)';
+      ctx.fillRect(0, 0, W, H);
+
+      const bw = 620, bh = 250;
+      const bx = (W - bw) / 2, by = (H - bh) / 2;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
+      drawRoundRect(bx, by, bw, bh, 22);
+      ctx.fill();
+      ctx.strokeStyle = CFG.accent_color || '#1b75bc';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = CFG.accent_color || '#1b75bc';
+      ctx.font = 'bold 42px sans-serif';
+      ctx.fillText(title, W / 2, by + 76);
+
+      ctx.fillStyle = '#1e293b';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.fillText(sub1, W / 2, by + 142);
+
+      ctx.fillStyle = '#475569';
+      ctx.font = '17px sans-serif';
+      ctx.fillText(sub2, W / 2, by + 194);
+    }
+
+    function render() {
+      drawLayer1Background();
+      drawLayer2World();
+      drawHUD();
+
+      if (state === 'title') {
+        const selName = STAGES[selectedStage] ? STAGES[selectedStage].name : `스테이지 ${selectedStage + 1}`;
+        drawOverlay(
+          CFG.title || '목사님 런',
+          `◀  STAGE ${selectedStage + 1} / ${STAGES.length} · ${selName}  ▶`,
+          '좌/우(LB/RB) 스테이지 선택 · A/Start 시작 · A(점프) · X/B(대시)'
+        );
+      } else if (state === 'paused') {
+        drawOverlay('일시정지', 'A / Start / Y 를 누르면 계속합니다', 'B: 스테이지 선택으로 · Select + Start: 메인 메뉴');
+      } else if (state === 'clear') {
+        drawOverlay('스테이지 클리어!', `현재 점수: ${score}점  |  코인: ${totalCoins}개`, 'A / Start (또는 Enter) 로 다음 스테이지 시작!');
+      } else if (state === 'allclear') {
+        drawOverlay('축하합니다! 30스테이지 전체 클리어!', `최종 점수: ${score}점  |  코인: ${totalCoins}개`, 'A / Start: 처음부터 다시 · B: 스테이지 선택');
+      } else if (state === 'gameover') {
+        drawOverlay('게임 오버', `STAGE ${stageIndex + 1} · 점수: ${score}점  |  코인: ${totalCoins}개`, 'A / Start: 현재 스테이지 재도전 · B: 스테이지 선택');
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 메인 게임 루프
+    // -------------------------------------------------------------------------
+    let lastTime = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      update(dt);
+      render();
+      requestAnimationFrame(loop);
+    }
+
+    loadImages().then(() => {
+      loadStage(0);
+      requestAnimationFrame(loop);
+    });
+  </script>
+</body>
+
+</html>

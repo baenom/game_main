@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARCADE HUB — Web Game Console</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Dynamic Ambient Background (배경 그라데이션만 유지) -->
+  <div id="ambient-bg" class="ambient-bg">
+    <div class="ambient-glow ambient-glow-1"></div>
+    <div class="ambient-glow ambient-glow-2"></div>
+    <div class="ambient-grid"></div>
+  </div>
+
+  <!-- Main Launcher Shell -->
+  <div id="launcher-shell" class="launcher-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-text">
+          <span class="brand-title">ARCADE HUB</span>
+          <span class="brand-sub">CONSOLE OS</span>
+        </div>
+      </div>
+
+      <!-- Category Tabs (LB / RB) -->
+      <nav class="category-bar" aria-label="게임 카테고리">
+        <span class="bumper-badge" data-prompt="lb">LB</span>
+        <div id="category-tabs" class="category-tabs" role="tablist"></div>
+        <span class="bumper-badge" data-prompt="rb">RB</span>
+      </nav>
+
+      <!-- System Controls -->
+      <div class="status-cluster">
+        <button id="btn-refresh-games" class="text-pill" type="button" title="게임 목록 새로고침 (R)">목록 갱신</button>
+        <button id="btn-top-settings" class="text-pill" type="button" title="설정 및 컨트롤러 테스트 (Y)">설정</button>
+        <button id="btn-sound-toggle" class="text-pill" type="button" title="효과음 켜기/끄기 (M)">사운드 켜짐</button>
+        <div id="system-clock" class="clock-display">--:--</div>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-stage">
+      <!-- Featured / Selected Game Hero -->
+      <section id="hero-panel" class="hero-panel">
+        <div class="hero-meta-row">
+          <span id="hero-category" class="hero-badge">ARCADE</span>
+          <span id="hero-players" class="hero-players">1P</span>
+          <span id="hero-fav-badge" class="hero-fav-badge hidden">즐겨찾기</span>
+        </div>
+
+        <h1 id="hero-title" class="hero-title">게임을 선택하세요</h1>
+        <p id="hero-desc" class="hero-desc"></p>
+
+        <div class="hero-actions">
+          <button id="btn-play-game" class="action-btn primary" type="button">
+            <span class="btn-prompt" data-prompt="confirm">A</span>
+            <span id="btn-play-label">게임 시작</span>
+          </button>
+          <button id="btn-favorite-game" class="action-btn secondary" type="button">
+            <span class="btn-prompt" data-prompt="actionX">X</span>
+            <span id="btn-favorite-label">즐겨찾기 추가</span>
+          </button>
+          <button id="btn-open-settings" class="action-btn ghost" type="button">
+            <span class="btn-prompt" data-prompt="actionY">Y</span>
+            <span>설정</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Game Library Carousel -->
+      <section class="library-section" aria-label="게임 목록">
+        <div class="library-header">
+          <h2 id="library-heading" class="library-heading">전체 게임</h2>
+          <span id="library-counter" class="library-counter">0 / 0</span>
+        </div>
+
+        <div id="game-track-wrapper" class="game-track-wrapper">
+          <div id="game-track" class="game-track" role="listbox" aria-label="게임 선택 목록"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Console Prompt Bar -->
+    <footer class="prompt-bar">
+      <div class="prompt-group">
+        <div class="prompt-item">
+          <span class="key-chip">D-Pad / 스틱</span>
+          <span>이동</span>
+        </div>
+        <div class="prompt-item">
+          <span class="key-chip accent" data-prompt="confirm">A</span>
+          <span>실행 / 선택</span>
+        </div>
+        <div class="prompt-item">
+          <span class="key-chip" data-prompt="cancel">B</span>
+          <span>뒤로가기</span>
+        </div>
+        <div class="prompt-item">
+          <span class="key-chip" data-prompt="actionX">X</span>
+          <span>즐겨찾기</span>
+        </div>
+        <div class="prompt-item">
+          <span class="key-chip" data-prompt="actionY">Y</span>
+          <span>설정</span>
+        </div>
+        <div class="prompt-item">
+          <span class="key-chip"><span data-prompt="lb">LB</span> / <span data-prompt="rb">RB</span></span>
+          <span>카테고리</span>
+        </div>
+      </div>
+      <div class="prompt-hint">
+        키보드(방향키 · Enter · Esc · F · Tab) 및 마우스 지원
+      </div>
+    </footer>
+  </div>
+
+  <!-- Game Runtime Viewport (Loads standalone HTML files in iframe) -->
+  <div id="game-stage" class="game-stage hidden" aria-hidden="true">
+    <iframe id="game-frame" class="game-frame" title="실행 중인 웹게임" allow="gamepad *; autoplay *; fullscreen *"></iframe>
+
+    <!-- In-Game Console Pause / Exit Overlay -->
+    <div id="ingame-overlay" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="overlay-game-title">
+      <div class="modal-card overlay-menu-card">
+        <div class="modal-header">
+          <span class="modal-eyebrow">SYSTEM MENU</span>
+          <h2 id="overlay-game-title" class="modal-title">게임 메뉴</h2>
+          <p class="modal-subtitle">컨트롤러로 게임을 계속하거나 메인 화면으로 돌아갈 수 있습니다.</p>
+        </div>
+
+        <div id="overlay-menu-list" class="menu-list">
+          <button class="menu-item" data-overlay-action="resume" type="button">
+            <span class="menu-text">
+              <strong>게임 계속하기</strong>
+              <small>현재 플레이 화면으로 돌아갑니다</small>
+            </span>
+          </button>
+          <button class="menu-item" data-overlay-action="restart" type="button">
+            <span class="menu-text">
+              <strong>게임 다시 시작</strong>
+              <small>현재 게임을 처음부터 다시 시작합니다</small>
+            </span>
+          </button>
+          <button class="menu-item" data-overlay-action="fullscreen" type="button">
+            <span class="menu-text">
+              <strong>전체 화면 전환</strong>
+              <small>브라우저 전체 화면 모드를 켜거나 끕니다</small>
+            </span>
+          </button>
+          <button class="menu-item danger" data-overlay-action="exit" type="button">
+            <span class="menu-text">
+              <strong>메인 화면으로 나가기</strong>
+              <small>현재 게임을 종료하고 런처로 복귀합니다</small>
+            </span>
+          </button>
+        </div>
+
+        <div class="modal-footer-hint">
+          <span><strong data-prompt="confirm">A</strong> 선택</span>
+          <span><strong data-prompt="cancel">B</strong> 게임으로 돌아가기</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings & Input Tester Modal -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-card settings-card">
+      <div class="modal-header">
+        <span class="modal-eyebrow">SETTINGS</span>
+        <h2 id="settings-title" class="modal-title">설정 및 입력 테스트</h2>
+        <p id="settings-hint" class="modal-subtitle">컨트롤러의 아무 버튼이나 눌러 입력 반응을 확인할 수 있습니다.</p>
+      </div>
+
+      <div class="settings-grid">
+        <!-- Options Menu -->
+        <div id="settings-menu-list" class="menu-list">
+          <button class="menu-item" data-settings-action="refresh" type="button">
+            <span class="menu-text">
+              <strong>게임 목록 새로고침</strong>
+              <small>최신 게임 목록을 다시 불러옵니다</small>
+            </span>
+          </button>
+          <button class="menu-item" data-settings-action="layout" type="button">
+            <span class="menu-text">
+              <strong>버튼 표시 스타일</strong>
+              <small id="setting-layout-value">Xbox (A / B / X / Y)</small>
+            </span>
+          </button>
+          <button class="menu-item" data-settings-action="sound" type="button">
+            <span class="menu-text">
+              <strong>UI 효과음</strong>
+              <small id="setting-sound-value">켜짐</small>
+            </span>
+          </button>
+          <button class="menu-item" data-settings-action="fullscreen" type="button">
+            <span class="menu-text">
+              <strong>전체 화면 모드</strong>
+              <small id="setting-fullscreen-value">꺼짐</small>
+            </span>
+          </button>
+          <button class="menu-item" data-settings-action="close" type="button">
+            <span class="menu-text">
+              <strong>메인 화면으로 돌아가기</strong>
+              <small>설정을 닫고 게임 선택으로 복귀합니다</small>
+            </span>
+          </button>
+        </div>
+
+        <!-- Live Input Visualizer -->
+        <div class="tester-panel">
+          <div class="tester-title">실시간 입력 테스트</div>
+          <div class="sticks-row">
+            <div class="stick-box">
+              <div class="stick-pad">
+                <div id="viz-lstick" class="stick-dot"></div>
+              </div>
+              <span>L 스틱</span>
+            </div>
+            <div class="stick-box">
+              <div class="stick-pad">
+                <div id="viz-rstick" class="stick-dot"></div>
+              </div>
+              <span>R 스틱</span>
+            </div>
+          </div>
+          <div id="viz-buttons" class="viz-buttons"></div>
+          <div id="tester-diag" class="tester-note">
+            게임 실행 중 <strong>Select + Start</strong> (또는 <strong>Home / Esc</strong>)를 누르면 언제든 런처 메뉴가 열립니다.
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer-hint">
+        <span><strong>위 / 아래</strong> 항목 이동</span>
+        <span><strong data-prompt="confirm">A</strong> 변경 / 확인</span>
+        <span><strong data-prompt="cancel">B</strong> 닫기</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Info Modal -->
+  <div id="info-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
+    <div class="modal-card info-card">
+      <div class="modal-header">
+        <span class="modal-eyebrow">안내</span>
+        <h2 id="info-modal-title" class="modal-title">게임을 실행할 수 없습니다</h2>
+        <p id="info-modal-message" class="modal-subtitle"></p>
+      </div>
+      <div class="menu-list">
+        <button id="btn-info-close" class="menu-item focused" type="button">
+          <span class="menu-text">
+            <strong>확인</strong>
+            <small>메인 화면으로 돌아갑니다</small>
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="system-toast" class="system-toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="js/games-loader.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/gamepad.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

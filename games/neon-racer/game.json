@@ -1,0 +1,10 @@
+{
+  "title": "NEON RACER 3D",
+  "category": "racing",
+  "categoryLabel": "레이싱",
+  "players": "1~4P",
+  "description": "5가지 테마 트랙에서 드리프트와 부스트로 질주하는 3D 레이싱 게임입니다. 최대 4명이 분할 화면으로 함께 대결할 수 있습니다.",
+  "accent": "#38bdf8",
+  "accentSecondary": "#f59e0b",
+  "cardColor": "#122033"
+}
