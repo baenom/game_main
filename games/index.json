@@ -1,0 +1,34 @@
+{
+  "games": [
+    {
+      "id": "neon-racer",
+      "folder": "neon-racer",
+      "title": "NEON RACER 3D",
+      "category": "racing",
+      "categoryLabel": "레이싱",
+      "players": "1~4P",
+      "description": "5가지 테마 트랙에서 드리프트와 부스트로 질주하는 3D 레이싱 게임입니다. 최대 4명이 분할 화면으로 함께 대결할 수 있습니다.",
+      "entryFile": "neon-racer.html",
+      "url": "games/neon-racer/neon-racer.html",
+      "hasEntry": true,
+      "accent": "#38bdf8",
+      "accentSecondary": "#f59e0b",
+      "cardColor": "#122033"
+    },
+    {
+      "id": "목사님 런",
+      "folder": "목사님 런",
+      "title": "목사님 런",
+      "category": "game",
+      "categoryLabel": "GAME",
+      "players": "1P",
+      "description": "게임을 선택해 플레이해 보세요.",
+      "entryFile": "목사님 런.html",
+      "url": "games/%EB%AA%A9%EC%82%AC%EB%8B%98%20%EB%9F%B0/%EB%AA%A9%EC%82%AC%EB%8B%98%20%EB%9F%B0.html",
+      "hasEntry": true,
+      "accent": null,
+      "accentSecondary": null,
+      "cardColor": null
+    }
+  ]
+}

@@ -1,24 +1,29 @@
 #!/usr/bin/env python3
 """
-ARCADE HUB 경량 로컬 서버
+ARCADE HUB 경량 로컬 서버 & 정적 게임 목록(games/index.json) 생성기
 - 정적 파일 서빙 (index.html, css, js, games/)
 - GET /api/games : games/ 폴더 내 하위 게임 프로젝트 폴더를 실시간 스캔하여 반환
-  규칙: games/<폴더명>/<폴더명>.html 을 메인 실행 파일로 인식
-  (선택) 폴더 안에 game.json 을 두면 제목/설명/카테고리 등을 커스터마이징 가능
+- --build-index  : GitHub Pages 등 정적 호스팅용 games/index.json 파일 생성
 
 실행 방법:
   python3 server.py
-  또는 포트 지정: python3 server.py 8080
+  python3 server.py --build-index
 """
 
 import json
 import os
 import sys
+import unicodedata
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import quote, urlparse
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 GAMES_DIR = os.path.join(BASE_DIR, "games")
+INDEX_FILE = os.path.join(GAMES_DIR, "index.json")
+
+
+def nfc(text):
+    return unicodedata.normalize("NFC", text)
 
 
 def scan_game_projects():
@@ -26,20 +31,29 @@ def scan_game_projects():
     projects = []
 
     try:
-        entries = sorted(os.listdir(GAMES_DIR), key=lambda s: s.lower())
+        entries = sorted(os.listdir(GAMES_DIR), key=lambda s: nfc(s).lower())
     except OSError:
         return projects
 
-    for name in entries:
-        if name.startswith("."):
+    for raw_name in entries:
+        if raw_name.startswith("."):
             continue
-        folder_path = os.path.join(GAMES_DIR, name)
+        folder_path = os.path.join(GAMES_DIR, raw_name)
         if not os.path.isdir(folder_path):
             continue
 
+        name = nfc(raw_name)
         entry_filename = f"{name}.html"
-        entry_file_path = os.path.join(folder_path, entry_filename)
-        has_entry = os.path.isfile(entry_file_path)
+
+        # macOS(NFD)와 Linux/GitHub(NFC) 모두에서 동일 이름 HTML 파일 확인
+        has_entry = False
+        try:
+            for f in os.listdir(folder_path):
+                if nfc(f) == entry_filename and os.path.isfile(os.path.join(folder_path, f)):
+                    has_entry = True
+                    break
+        except OSError:
+            has_entry = False
 
         encoded_name = quote(name)
         entry_url = f"games/{encoded_name}/{quote(entry_filename)}"
@@ -74,6 +88,14 @@ def scan_game_projects():
     return projects
 
 
+def write_games_index():
+    projects = scan_game_projects()
+    with open(INDEX_FILE, "w", encoding="utf-8") as f:
+        json.dump({"games": projects}, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    return projects
+
+
 class ArcadeHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=BASE_DIR, **kwargs)
@@ -100,12 +122,15 @@ class ArcadeHandler(SimpleHTTPRequestHandler):
 
 
 def main():
+    if "--build-index" in sys.argv:
+        projects = write_games_index()
+        print(f"Updated {INDEX_FILE} ({len(projects)} games)")
+        return
+
     port = 8000
-    if len(sys.argv) > 1:
-        try:
-            port = int(sys.argv[1])
-        except ValueError:
-            pass
+    for arg in sys.argv[1:]:
+        if arg.isdigit():
+            port = int(arg)
 
     os.makedirs(GAMES_DIR, exist_ok=True)
     server = ThreadingHTTPServer(("0.0.0.0", port), ArcadeHandler)
