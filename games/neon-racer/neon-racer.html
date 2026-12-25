@@ -52,7 +52,6 @@
       grid-template-rows: 1fr 1fr;
     }
 
-    /* Individual Player Viewport HUD */
     .vp-hud {
       position: relative;
       display: flex;
@@ -95,7 +94,7 @@
     .track-chip {
       padding: 5px 10px;
       border-radius: 8px;
-      background: rgba(8, 13, 25, 0.8);
+      background: rgba(8, 13, 25, 0.84);
       border: 1px solid rgba(255, 255, 255, 0.14);
       font-size: 0.7rem;
       font-weight: 800;
@@ -106,7 +105,7 @@
     .hud-chip {
       padding: 6px 11px;
       border-radius: 9px;
-      background: rgba(8, 13, 25, 0.8);
+      background: rgba(8, 13, 25, 0.82);
       border: 1px solid rgba(255, 255, 255, 0.13);
       display: flex;
       flex-direction: column;
@@ -139,7 +138,7 @@
     .rank-chip {
       padding: 6px 13px;
       border-radius: 9px;
-      background: rgba(8, 13, 25, 0.86);
+      background: rgba(8, 13, 25, 0.88);
       border: 1px solid var(--p-color, #38bdf8);
       font-size: 1.05rem;
       font-weight: 900;
@@ -158,7 +157,7 @@
       width: min(190px, 45%);
       padding: 8px 11px;
       border-radius: 10px;
-      background: rgba(8, 13, 25, 0.82);
+      background: rgba(8, 13, 25, 0.84);
       border: 1px solid rgba(255, 255, 255, 0.12);
       display: flex;
       flex-direction: column;
@@ -203,11 +202,21 @@
     .speed-box {
       padding: 8px 14px;
       border-radius: 10px;
-      background: rgba(8, 13, 25, 0.84);
+      background: rgba(8, 13, 25, 0.86);
       border: 1px solid rgba(255, 255, 255, 0.12);
       display: flex;
       align-items: baseline;
-      gap: 5px;
+      gap: 8px;
+    }
+
+    .gear-badge {
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--p-color, #38bdf8);
+      font-size: 0.74rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
     }
 
     .speed-num {
@@ -230,7 +239,7 @@
       color: #94a3b8;
     }
 
-    /* 3P Mode 4th Quadrant: Live Standings Board */
+    /* 3P Mode 4th Quadrant */
     .standings-panel {
       display: flex;
       flex-direction: column;
@@ -271,15 +280,14 @@
       color: #cbd5e1;
     }
 
-    /* Overlay Screens (Lobby / Race Results) */
+    /* Overlay Screens */
     .overlay {
       position: fixed;
       inset: 0;
       z-index: 20;
       display: grid;
       place-items: center;
-      background: rgba(6, 10, 20, 0.68);
-      backdrop-filter: blur(5px);
+      background: rgba(6, 10, 20, 0.72);
       padding: 18px;
       overflow-y: auto;
     }
@@ -292,7 +300,7 @@
       width: min(740px, 96vw);
       padding: 24px 26px;
       border-radius: 20px;
-      background: rgba(14, 21, 38, 0.94);
+      background: #0e1628;
       border: 1px solid rgba(255, 255, 255, 0.18);
       display: flex;
       flex-direction: column;
@@ -632,14 +640,14 @@
       const gl = canvas.getContext("webgl", { antialias: true, alpha: false });
 
       if (!gl) {
-        document.getElementById("overlay-title").textContent = "WebGL 미지원";
+        document.getElementById("overlay-title").textContent = "3D 그래픽 미지원";
         document.getElementById("overlay-desc").textContent =
-          "이 브라우저에서 WebGL을 초기화할 수 없습니다.";
+          "이 브라우저에서 3D 그래픽을 초기화할 수 없습니다.";
         return;
       }
 
       // =====================================================
-      // 5 Distinct Tracks & Visual Themes
+      // 5 Distinct Tracks & Rich Visual Themes
       // =====================================================
       const TRACKS = [
         {
@@ -649,29 +657,38 @@
           difficulty: "난이도 보통",
           description: "야간 도심 고속도로. 직선 가속 구간과 급커브·헤어핀이 균형 있게 배치된 표준 서킷입니다.",
           accentHex: "#38bdf8",
-          fog: [0.05, 0.08, 0.16],
-          roadA: [0.14, 0.17, 0.24],
-          roadB: [0.11, 0.14, 0.20],
+          skyTop: [0.02, 0.04, 0.11],
+          skyMid: [0.07, 0.10, 0.24],
+          fog: [0.09, 0.12, 0.26],
+          sunCol: [0.46, 0.80, 1.0],
+          sunY: 0.42,
+          horizonType: "city",
+          horizonColA: [0.06, 0.08, 0.18],
+          horizonColB: [0.11, 0.14, 0.28],
+          roadA: [0.15, 0.18, 0.25],
+          roadB: [0.12, 0.15, 0.21],
+          edgeLine: [0.35, 0.78, 0.98],
           groundLeftA: [0.06, 0.10, 0.18],
           groundLeftB: [0.05, 0.08, 0.15],
           groundRightA: [0.06, 0.10, 0.18],
           groundRightB: [0.05, 0.08, 0.15],
-          curbA: [0.92, 0.24, 0.34],
-          curbB: [0.94, 0.96, 0.98],
-          lane: [0.82, 0.90, 0.98],
-          archCol: [0.22, 0.74, 0.97],
+          curbA: [0.94, 0.24, 0.36],
+          curbB: [0.95, 0.97, 1.0],
+          lane: [0.85, 0.92, 1.0],
+          archCol: [0.22, 0.78, 1.0],
+          dustCol: [0.42, 0.50, 0.65],
           propType: "city",
           grip: 1.0,
           curveScale: 1.0,
           loop: 860,
           segments: [
-            { start: 0,   end: 130, curve: 0.0,  hill: 0.0,  sharp: false },
-            { start: 130, end: 240, curve: 1.5,  hill: 0.35, sharp: false },
-            { start: 240, end: 375, curve: -4.1, hill: 0.15, sharp: true, dir: -1 },
-            { start: 375, end: 455, curve: 0.0,  hill: -0.45, sharp: false },
-            { start: 455, end: 595, curve: 4.3,  hill: 0.4,  sharp: true, dir: 1 },
-            { start: 595, end: 710, curve: -2.4, hill: -0.2, sharp: false },
-            { start: 710, end: 860, curve: -4.6, hill: 0.25, sharp: true, dir: -1 }
+            { start: 0,   end: 130, curve: 0.0,  hill: 0.0,   sharp: false },
+            { start: 130, end: 240, curve: 1.6,  hill: 0.45,  sharp: false },
+            { start: 240, end: 375, curve: -4.1, hill: 0.20,  sharp: true, dir: -1 },
+            { start: 375, end: 455, curve: 0.0,  hill: -0.55, sharp: false },
+            { start: 455, end: 595, curve: 4.3,  hill: 0.45,  sharp: true, dir: 1 },
+            { start: 595, end: 710, curve: -2.4, hill: -0.25, sharp: false },
+            { start: 710, end: 860, curve: -4.6, hill: 0.30,  sharp: true, dir: -1 }
           ]
         },
         {
@@ -681,28 +698,37 @@
           difficulty: "난이도 쉬움",
           description: "바다와 모래 해변 사이를 달리는 노을빛 고속 해안도로. 시원한 고속 롱커브와 야자수 풍경이 특징입니다.",
           accentHex: "#fb923c",
-          fog: [0.24, 0.11, 0.19],
-          roadA: [0.19, 0.18, 0.23],
-          roadB: [0.16, 0.15, 0.20],
-          groundLeftA: [0.06, 0.22, 0.38],
-          groundLeftB: [0.05, 0.18, 0.33],
-          groundRightA: [0.64, 0.48, 0.32],
-          groundRightB: [0.58, 0.42, 0.28],
+          skyTop: [0.14, 0.07, 0.24],
+          skyMid: [0.58, 0.22, 0.28],
+          fog: [0.86, 0.44, 0.26],
+          sunCol: [1.0, 0.84, 0.36],
+          sunY: 0.28,
+          horizonType: "coast",
+          horizonColA: [0.28, 0.14, 0.26],
+          horizonColB: [0.44, 0.20, 0.28],
+          roadA: [0.20, 0.18, 0.23],
+          roadB: [0.17, 0.15, 0.20],
+          edgeLine: [1.0, 0.86, 0.56],
+          groundLeftA: [0.06, 0.24, 0.42],
+          groundLeftB: [0.05, 0.20, 0.36],
+          groundRightA: [0.72, 0.54, 0.34],
+          groundRightB: [0.64, 0.47, 0.29],
           curbA: [0.98, 0.62, 0.16],
-          curbB: [0.98, 0.96, 0.92],
-          lane: [0.98, 0.88, 0.65],
+          curbB: [0.99, 0.96, 0.92],
+          lane: [1.0, 0.90, 0.68],
           archCol: [0.98, 0.56, 0.22],
+          dustCol: [0.82, 0.68, 0.46],
           propType: "palm",
           grip: 1.05,
           curveScale: 0.86,
           loop: 920,
           segments: [
-            { start: 0,   end: 180, curve: 0.0,  hill: 0.25, sharp: false },
-            { start: 180, end: 340, curve: 2.3,  hill: -0.25, sharp: false },
-            { start: 340, end: 470, curve: -3.6, hill: 0.3,  sharp: true, dir: -1 },
-            { start: 470, end: 640, curve: 0.4,  hill: 0.5,  sharp: false },
-            { start: 640, end: 780, curve: 3.8,  hill: -0.35, sharp: true, dir: 1 },
-            { start: 780, end: 920, curve: -1.6, hill: 0.0,  sharp: false }
+            { start: 0,   end: 180, curve: 0.0,  hill: 0.30,  sharp: false },
+            { start: 180, end: 340, curve: 2.3,  hill: -0.30, sharp: false },
+            { start: 340, end: 470, curve: -3.6, hill: 0.35,  sharp: true, dir: -1 },
+            { start: 470, end: 640, curve: 0.4,  hill: 0.55,  sharp: false },
+            { start: 640, end: 780, curve: 3.8,  hill: -0.40, sharp: true, dir: 1 },
+            { start: 780, end: 920, curve: -1.6, hill: 0.0,   sharp: false }
           ]
         },
         {
@@ -712,29 +738,38 @@
           difficulty: "난이도 어려움",
           description: "눈 덮인 설산 고갯길. 빙판 노면 특성상 드리프트 슬라이드가 길게 이어지며 연속 S자 와인딩이 펼쳐집니다.",
           accentHex: "#7dd3fc",
-          fog: [0.14, 0.22, 0.34],
-          roadA: [0.34, 0.40, 0.49],
-          roadB: [0.29, 0.35, 0.44],
-          groundLeftA: [0.76, 0.84, 0.92],
-          groundLeftB: [0.69, 0.78, 0.88],
-          groundRightA: [0.76, 0.84, 0.92],
-          groundRightB: [0.69, 0.78, 0.88],
+          skyTop: [0.10, 0.24, 0.46],
+          skyMid: [0.36, 0.56, 0.78],
+          fog: [0.68, 0.80, 0.92],
+          sunCol: [0.98, 0.99, 1.0],
+          sunY: 0.48,
+          horizonType: "alpine",
+          horizonColA: [0.38, 0.52, 0.68],
+          horizonColB: [0.84, 0.90, 0.98],
+          roadA: [0.32, 0.38, 0.47],
+          roadB: [0.27, 0.33, 0.42],
+          edgeLine: [0.76, 0.92, 1.0],
+          groundLeftA: [0.82, 0.89, 0.96],
+          groundLeftB: [0.74, 0.82, 0.92],
+          groundRightA: [0.82, 0.89, 0.96],
+          groundRightB: [0.74, 0.82, 0.92],
           curbA: [0.16, 0.56, 0.94],
-          curbB: [0.96, 0.98, 1.0],
-          lane: [0.95, 0.98, 1.0],
-          archCol: [0.46, 0.82, 1.0],
+          curbB: [0.98, 0.99, 1.0],
+          lane: [0.96, 0.99, 1.0],
+          archCol: [0.24, 0.68, 0.98],
+          dustCol: [0.90, 0.95, 1.0],
           propType: "pine",
-          grip: 0.82,
+          grip: 0.80,
           curveScale: 1.04,
           loop: 840,
           segments: [
-            { start: 0,   end: 95,  curve: 0.0,  hill: 0.6,  sharp: false },
-            { start: 95,  end: 215, curve: -3.9, hill: 0.7,  sharp: true, dir: -1 },
-            { start: 215, end: 335, curve: 4.1,  hill: -0.6, sharp: true, dir: 1 },
-            { start: 335, end: 430, curve: -1.8, hill: 0.5,  sharp: false },
-            { start: 430, end: 560, curve: -4.4, hill: -0.7, sharp: true, dir: -1 },
-            { start: 560, end: 690, curve: 3.9,  hill: 0.65, sharp: true, dir: 1 },
-            { start: 690, end: 840, curve: 0.0,  hill: -0.4, sharp: false }
+            { start: 0,   end: 95,  curve: 0.0,  hill: 0.70,  sharp: false },
+            { start: 95,  end: 215, curve: -3.9, hill: 0.80,  sharp: true, dir: -1 },
+            { start: 215, end: 335, curve: 4.1,  hill: -0.70, sharp: true, dir: 1 },
+            { start: 335, end: 430, curve: -1.8, hill: 0.55,  sharp: false },
+            { start: 430, end: 560, curve: -4.4, hill: -0.80, sharp: true, dir: -1 },
+            { start: 560, end: 690, curve: 3.9,  hill: 0.70,  sharp: true, dir: 1 },
+            { start: 690, end: 840, curve: 0.0,  hill: -0.45, sharp: false }
           ]
         },
         {
@@ -744,29 +779,38 @@
           difficulty: "난이도 중상",
           description: "붉은 사막 협곡의 업다운 코스. 큰 언덕 고저차 직후 시야가 꺾이는 블라인드 급커브가 이어집니다.",
           accentHex: "#f59e0b",
-          fog: [0.28, 0.13, 0.09],
-          roadA: [0.18, 0.15, 0.15],
-          roadB: [0.14, 0.12, 0.12],
-          groundLeftA: [0.56, 0.26, 0.16],
-          groundLeftB: [0.49, 0.22, 0.14],
-          groundRightA: [0.56, 0.26, 0.16],
-          groundRightB: [0.49, 0.22, 0.14],
+          skyTop: [0.18, 0.10, 0.16],
+          skyMid: [0.56, 0.24, 0.16],
+          fog: [0.76, 0.38, 0.22],
+          sunCol: [1.0, 0.76, 0.34],
+          sunY: 0.34,
+          horizonType: "canyon",
+          horizonColA: [0.44, 0.18, 0.12],
+          horizonColB: [0.62, 0.28, 0.16],
+          roadA: [0.20, 0.16, 0.16],
+          roadB: [0.16, 0.13, 0.13],
+          edgeLine: [0.98, 0.78, 0.36],
+          groundLeftA: [0.62, 0.29, 0.18],
+          groundLeftB: [0.53, 0.24, 0.15],
+          groundRightA: [0.62, 0.29, 0.18],
+          groundRightB: [0.53, 0.24, 0.15],
           curbA: [0.95, 0.45, 0.12],
           curbB: [0.96, 0.90, 0.80],
-          lane: [0.98, 0.78, 0.24],
+          lane: [0.98, 0.80, 0.26],
           archCol: [0.96, 0.62, 0.12],
+          dustCol: [0.76, 0.42, 0.26],
           propType: "rock",
           grip: 0.95,
           curveScale: 1.05,
           loop: 880,
           segments: [
-            { start: 0,   end: 120, curve: 0.0,  hill: 1.1,  sharp: false },
-            { start: 120, end: 255, curve: 4.2,  hill: -1.0, sharp: true, dir: 1 },
-            { start: 255, end: 365, curve: -1.4, hill: 1.15, sharp: false },
-            { start: 365, end: 505, curve: -4.5, hill: -0.95, sharp: true, dir: -1 },
-            { start: 505, end: 615, curve: 2.0,  hill: 0.9,  sharp: false },
-            { start: 615, end: 760, curve: 4.5,  hill: -0.8, sharp: true, dir: 1 },
-            { start: 760, end: 880, curve: 0.0,  hill: 0.3,  sharp: false }
+            { start: 0,   end: 120, curve: 0.0,  hill: 1.25,  sharp: false },
+            { start: 120, end: 255, curve: 4.2,  hill: -1.15, sharp: true, dir: 1 },
+            { start: 255, end: 365, curve: -1.4, hill: 1.25,  sharp: false },
+            { start: 365, end: 505, curve: -4.5, hill: -1.10, sharp: true, dir: -1 },
+            { start: 505, end: 615, curve: 2.0,  hill: 1.00,  sharp: false },
+            { start: 615, end: 760, curve: 4.5,  hill: -0.90, sharp: true, dir: 1 },
+            { start: 760, end: 880, curve: 0.0,  hill: 0.35,  sharp: false }
           ]
         },
         {
@@ -776,29 +820,38 @@
           difficulty: "난이도 최상",
           description: "용암 지대의 테크니컬 마스터 코스. 강력한 연속 헤어핀 급커브에서 드리프트 미니 터보를 이어가야 합니다.",
           accentHex: "#f43f5e",
-          fog: [0.16, 0.05, 0.06],
-          roadA: [0.13, 0.11, 0.13],
-          roadB: [0.10, 0.09, 0.11],
-          groundLeftA: [0.16, 0.07, 0.07],
-          groundLeftB: [0.22, 0.08, 0.06],
-          groundRightA: [0.16, 0.07, 0.07],
-          groundRightB: [0.22, 0.08, 0.06],
+          skyTop: [0.08, 0.02, 0.04],
+          skyMid: [0.26, 0.06, 0.07],
+          fog: [0.36, 0.10, 0.08],
+          sunCol: [1.0, 0.44, 0.18],
+          sunY: 0.30,
+          horizonType: "volcano",
+          horizonColA: [0.14, 0.05, 0.06],
+          horizonColB: [0.24, 0.07, 0.07],
+          roadA: [0.14, 0.12, 0.14],
+          roadB: [0.11, 0.09, 0.11],
+          edgeLine: [0.98, 0.36, 0.22],
+          groundLeftA: [0.18, 0.07, 0.07],
+          groundLeftB: [0.26, 0.09, 0.06],
+          groundRightA: [0.18, 0.07, 0.07],
+          groundRightB: [0.26, 0.09, 0.06],
           curbA: [0.98, 0.22, 0.16],
           curbB: [0.98, 0.68, 0.12],
-          lane: [0.98, 0.42, 0.24],
+          lane: [0.98, 0.44, 0.24],
           archCol: [0.96, 0.24, 0.32],
+          dustCol: [0.46, 0.24, 0.22],
           propType: "volcano",
           grip: 0.92,
-          curveScale: 1.14,
+          curveScale: 1.12,
           loop: 820,
           segments: [
-            { start: 0,   end: 85,  curve: 0.0,  hill: 0.3,  sharp: false },
-            { start: 85,  end: 215, curve: -4.7, hill: 0.5,  sharp: true, dir: -1 },
-            { start: 215, end: 345, curve: 4.8,  hill: -0.5, sharp: true, dir: 1 },
-            { start: 345, end: 420, curve: 0.0,  hill: 0.8,  sharp: false },
-            { start: 420, end: 560, curve: -5.0, hill: -0.4, sharp: true, dir: -1 },
-            { start: 560, end: 700, curve: 4.9,  hill: 0.55, sharp: true, dir: 1 },
-            { start: 700, end: 820, curve: -3.8, hill: -0.3, sharp: true, dir: -1 }
+            { start: 0,   end: 85,  curve: 0.0,  hill: 0.35,  sharp: false },
+            { start: 85,  end: 215, curve: -4.7, hill: 0.60,  sharp: true, dir: -1 },
+            { start: 215, end: 345, curve: 4.8,  hill: -0.60, sharp: true, dir: 1 },
+            { start: 345, end: 420, curve: 0.0,  hill: 0.90,  sharp: false },
+            { start: 420, end: 560, curve: -5.0, hill: -0.50, sharp: true, dir: -1 },
+            { start: 560, end: 700, curve: 4.9,  hill: 0.65,  sharp: true, dir: 1 },
+            { start: 700, end: 820, curve: -3.8, hill: -0.35, sharp: true, dir: -1 }
           ]
         }
       ];
@@ -808,39 +861,35 @@
       // =====================================================
       const PLAYER_CONFIGS = [
         {
-          id: 0,
-          label: "P1",
-          hex: "#38bdf8",
-          body: [0.22, 0.74, 0.97],
-          cabin: [0.09, 0.18, 0.30],
-          accent: [0.98, 0.98, 1.0],
+          id: 0, label: "P1", hex: "#38bdf8",
+          body: [0.18, 0.72, 0.98],
+          bodyDark: [0.10, 0.44, 0.68],
+          cabin: [0.08, 0.14, 0.24],
+          accent: [0.98, 0.99, 1.0],
           startX: -4.2
         },
         {
-          id: 1,
-          label: "P2",
-          hex: "#f43f5e",
-          body: [0.96, 0.25, 0.37],
-          cabin: [0.24, 0.08, 0.13],
+          id: 1, label: "P2", hex: "#f43f5e",
+          body: [0.95, 0.22, 0.35],
+          bodyDark: [0.62, 0.12, 0.20],
+          cabin: [0.18, 0.08, 0.12],
           accent: [1.0, 0.92, 0.94],
           startX: 4.2
         },
         {
-          id: 2,
-          label: "P3",
-          hex: "#22c55e",
+          id: 2, label: "P3", hex: "#22c55e",
           body: [0.14, 0.78, 0.42],
-          cabin: [0.07, 0.22, 0.14],
-          accent: [0.9, 1.0, 0.94],
+          bodyDark: [0.08, 0.48, 0.24],
+          cabin: [0.06, 0.18, 0.12],
+          accent: [0.92, 1.0, 0.94],
           startX: -1.4
         },
         {
-          id: 3,
-          label: "P4",
-          hex: "#f59e0b",
-          body: [0.96, 0.62, 0.06],
-          cabin: [0.24, 0.16, 0.06],
-          accent: [1.0, 0.95, 0.82],
+          id: 3, label: "P4", hex: "#f59e0b",
+          body: [0.96, 0.62, 0.08],
+          bodyDark: [0.66, 0.38, 0.04],
+          cabin: [0.20, 0.14, 0.06],
+          accent: [1.0, 0.96, 0.84],
           startX: 1.4
         }
       ];
@@ -884,11 +933,12 @@
       };
 
       // =====================================================
-      // Web Audio Engine, Skid Noise & SFX Synth
+      // Web Audio: 5-Gear Engine Synth, Tire Skid & SFX
       // =====================================================
       const audio = {
         ctx: null,
         engineOsc: null,
+        engineSubOsc: null,
         engineGain: null,
         skidGain: null,
         init() {
@@ -901,33 +951,38 @@
           this.ctx = new AudioCtx();
 
           this.engineOsc = this.ctx.createOscillator();
+          this.engineSubOsc = this.ctx.createOscillator();
           this.engineGain = this.ctx.createGain();
           this.engineOsc.type = "sawtooth";
-          this.engineOsc.frequency.value = 55;
+          this.engineSubOsc.type = "triangle";
+          this.engineOsc.frequency.value = 60;
+          this.engineSubOsc.frequency.value = 30;
           this.engineGain.gain.value = 0.0001;
 
           const lowpass = this.ctx.createBiquadFilter();
           lowpass.type = "lowpass";
-          lowpass.frequency.value = 340;
+          lowpass.frequency.value = 420;
+
           this.engineOsc.connect(lowpass);
+          this.engineSubOsc.connect(lowpass);
           lowpass.connect(this.engineGain);
           this.engineGain.connect(this.ctx.destination);
           this.engineOsc.start();
+          this.engineSubOsc.start();
 
-          const bufLen = this.ctx.sampleRate * 1;
+          const bufLen = this.ctx.sampleRate;
           const noiseBuf = this.ctx.createBuffer(1, bufLen, this.ctx.sampleRate);
           const data = noiseBuf.getChannelData(0);
-          for (let i = 0; i < bufLen; i++) {
-            data[i] = Math.random() * 2 - 1;
-          }
+          for (let i = 0; i < bufLen; i++) data[i] = Math.random() * 2 - 1;
+
           const noiseSrc = this.ctx.createBufferSource();
           noiseSrc.buffer = noiseBuf;
           noiseSrc.loop = true;
 
           const bandpass = this.ctx.createBiquadFilter();
           bandpass.type = "bandpass";
-          bandpass.frequency.value = 1550;
-          bandpass.Q.value = 3.2;
+          bandpass.frequency.value = 1650;
+          bandpass.Q.value = 3.6;
 
           this.skidGain = this.ctx.createGain();
           this.skidGain.gain.value = 0.0001;
@@ -937,7 +992,7 @@
           this.skidGain.connect(this.ctx.destination);
           noiseSrc.start();
         },
-        updateEngine(speedRatio, boosting, drifting, active) {
+        updateEngine(rpmRatio, boosting, drifting, active) {
           if (!this.ctx || !this.engineOsc || !this.engineGain) return;
           const now = this.ctx.currentTime;
           if (!active) {
@@ -945,17 +1000,18 @@
             this.skidGain?.gain.setTargetAtTime(0.0001, now, 0.05);
             return;
           }
-          const baseFreq = 52 + speedRatio * 142 + (boosting ? 42 : 0) + (drifting ? 14 : 0);
-          const vol = 0.016 + speedRatio * 0.022 + (boosting ? 0.01 : 0);
-          this.engineOsc.frequency.setTargetAtTime(baseFreq, now, 0.05);
-          this.engineGain.gain.setTargetAtTime(vol, now, 0.06);
+          const freq = 58 + rpmRatio * 150 + (boosting ? 36 : 0) + (drifting ? 10 : 0);
+          const vol = 0.015 + rpmRatio * 0.02 + (boosting ? 0.01 : 0);
+          this.engineOsc.frequency.setTargetAtTime(freq, now, 0.045);
+          this.engineSubOsc.frequency.setTargetAtTime(freq * 0.5, now, 0.045);
+          this.engineGain.gain.setTargetAtTime(vol, now, 0.05);
 
           if (this.skidGain) {
-            const skidVol = drifting ? 0.028 * Math.max(0.35, speedRatio) : 0.0001;
+            const skidVol = drifting ? 0.028 * Math.max(0.4, rpmRatio) : 0.0001;
             this.skidGain.gain.setTargetAtTime(skidVol, now, 0.04);
           }
         },
-        beep(freq, dur, type = "triangle", vol = 0.065, delay = 0) {
+        beep(freq, dur, type = "triangle", vol = 0.06, delay = 0) {
           if (!this.ctx) return;
           const now = this.ctx.currentTime + delay;
           const osc = this.ctx.createOscillator();
@@ -970,17 +1026,15 @@
           osc.start(now);
           osc.stop(now + dur + 0.02);
         },
-        select() {
-          this.beep(480, 0.06, "triangle", 0.06);
-        },
+        select() { this.beep(480, 0.06, "triangle", 0.06); },
         driftBoost(superTier) {
           this.beep(superTier ? 660 : 520, 0.08, "sawtooth", 0.06, 0);
           this.beep(superTier ? 990 : 760, 0.14, "triangle", 0.075, 0.06);
         },
         checkpoint() {
-          this.beep(523.25, 0.09, "triangle", 0.075, 0);
-          this.beep(659.25, 0.09, "triangle", 0.075, 0.08);
-          this.beep(1046.5, 0.2, "triangle", 0.08, 0.16);
+          this.beep(523.25, 0.09, "triangle", 0.07, 0);
+          this.beep(659.25, 0.09, "triangle", 0.07, 0.08);
+          this.beep(1046.5, 0.2, "triangle", 0.075, 0.16);
         },
         boostPad() {
           this.beep(740, 0.06, "sine", 0.05, 0);
@@ -989,54 +1043,10 @@
       };
 
       // =====================================================
-      // WebGL Shaders
+      // WebGL Shaders:
+      // 1) Main 3D Lit + Specular + Alpha + Fog Program
+      // 2) 2D Screen-Space Sky / Parallax Horizon / Speedlines Program
       // =====================================================
-      const VS_SRC = `
-        attribute vec3 aPos;
-        attribute vec3 aNormal;
-        attribute vec3 aColor;
-
-        uniform mat4 uProj;
-        uniform mat4 uView;
-        uniform mat4 uModel;
-        uniform float uCurve;
-        uniform float uHill;
-
-        varying vec3 vColor;
-        varying float vFog;
-
-        void main() {
-          vec4 worldPos = uModel * vec4(aPos, 1.0);
-          vec4 viewPos = uView * worldPos;
-
-          float dist = max(0.0, -viewPos.z);
-          viewPos.x += uCurve * dist * dist * 0.00175;
-          viewPos.y += uHill * dist * dist * 0.0011;
-
-          gl_Position = uProj * viewPos;
-
-          vec3 lightDir = normalize(vec3(0.35, 0.85, 0.45));
-          vec3 worldNormal = normalize(mat3(uModel) * aNormal);
-          float diff = max(dot(worldNormal, lightDir), 0.0);
-          float shade = 0.48 + 0.52 * diff;
-
-          vColor = aColor * shade;
-          vFog = clamp((dist - 45.0) / 135.0, 0.0, 1.0);
-        }
-      `;
-
-      const FS_SRC = `
-        precision mediump float;
-        uniform vec3 uFogColor;
-        varying vec3 vColor;
-        varying float vFog;
-
-        void main() {
-          vec3 finalColor = mix(vColor, uFogColor, vFog);
-          gl_FragColor = vec4(finalColor, 1.0);
-        }
-      `;
-
       function compileShader(type, src) {
         const sh = gl.createShader(type);
         gl.shaderSource(sh, src);
@@ -1047,26 +1057,106 @@
         return sh;
       }
 
-      const program = gl.createProgram();
-      gl.attachShader(program, compileShader(gl.VERTEX_SHADER, VS_SRC));
-      gl.attachShader(program, compileShader(gl.FRAGMENT_SHADER, FS_SRC));
-      gl.linkProgram(program);
-      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-        throw new Error(gl.getProgramInfoLog(program) || "Program link error");
+      function linkProgram(vs, fs) {
+        const p = gl.createProgram();
+        gl.attachShader(p, compileShader(gl.VERTEX_SHADER, vs));
+        gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fs));
+        gl.linkProgram(p);
+        if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+          throw new Error(gl.getProgramInfoLog(p) || "Program link error");
+        }
+        return p;
       }
-      gl.useProgram(program);
 
-      const loc = {
-        aPos: gl.getAttribLocation(program, "aPos"),
-        aNormal: gl.getAttribLocation(program, "aNormal"),
-        aColor: gl.getAttribLocation(program, "aColor"),
-        uProj: gl.getUniformLocation(program, "uProj"),
-        uView: gl.getUniformLocation(program, "uView"),
-        uModel: gl.getUniformLocation(program, "uModel"),
-        uCurve: gl.getUniformLocation(program, "uCurve"),
-        uHill: gl.getUniformLocation(program, "uHill"),
-        uFogColor: gl.getUniformLocation(program, "uFogColor")
+      // 3D Scene Shader (True Spline Geometry + Specular Metallic Highlight + Fog)
+      const prog3D = linkProgram(
+        `
+        attribute vec3 aPos;
+        attribute vec3 aNormal;
+        attribute vec3 aColor;
+
+        uniform mat4 uProj;
+        uniform mat4 uView;
+        uniform mat4 uModel;
+        uniform float uSpecular;
+        uniform float uFogDensity;
+
+        varying vec3 vColor;
+        varying float vFog;
+
+        void main() {
+          vec4 worldPos = uModel * vec4(aPos, 1.0);
+          vec4 viewPos = uView * worldPos;
+          gl_Position = uProj * viewPos;
+
+          vec3 N = normalize(mat3(uModel) * aNormal);
+          vec3 L = normalize(vec3(0.35, 0.85, 0.42));
+          vec3 V = normalize(-viewPos.xyz);
+          vec3 H = normalize(L + V);
+
+          float diff = max(dot(N, L), 0.0);
+          float hemi = 0.44 + 0.14 * max(N.y, 0.0);
+          float spec = pow(max(dot(N, H), 0.0), 22.0) * uSpecular;
+
+          vColor = aColor * (hemi + 0.54 * diff) + vec3(spec);
+
+          float dist = max(0.0, -viewPos.z);
+          vFog = clamp((dist - 55.0) / 145.0, 0.0, 1.0) * uFogDensity;
+        }
+        `,
+        `
+        precision mediump float;
+        uniform vec3 uFogColor;
+        uniform float uAlpha;
+        varying vec3 vColor;
+        varying float vFog;
+
+        void main() {
+          vec3 finalColor = mix(vColor, uFogColor, vFog);
+          gl_FragColor = vec4(finalColor, uAlpha);
+        }
+        `
+      );
+
+      const loc3D = {
+        aPos: gl.getAttribLocation(prog3D, "aPos"),
+        aNormal: gl.getAttribLocation(prog3D, "aNormal"),
+        aColor: gl.getAttribLocation(prog3D, "aColor"),
+        uProj: gl.getUniformLocation(prog3D, "uProj"),
+        uView: gl.getUniformLocation(prog3D, "uView"),
+        uModel: gl.getUniformLocation(prog3D, "uModel"),
+        uSpecular: gl.getUniformLocation(prog3D, "uSpecular"),
+        uFogDensity: gl.getUniformLocation(prog3D, "uFogDensity"),
+        uFogColor: gl.getUniformLocation(prog3D, "uFogColor"),
+        uAlpha: gl.getUniformLocation(prog3D, "uAlpha")
       };
+
+      // 2D Screen-Space Shader (Sky Gradient, Sun, Parallax Mountains/City, Speed Lines)
+      const prog2D = linkProgram(
+        `
+        attribute vec2 aPos;
+        attribute vec4 aColor;
+        varying vec4 vColor;
+        void main() {
+          gl_Position = vec4(aPos, 0.0, 1.0);
+          vColor = aColor;
+        }
+        `,
+        `
+        precision mediump float;
+        varying vec4 vColor;
+        void main() {
+          gl_FragColor = vColor;
+        }
+        `
+      );
+
+      const loc2D = {
+        aPos: gl.getAttribLocation(prog2D, "aPos"),
+        aColor: gl.getAttribLocation(prog2D, "aColor")
+      };
+
+      const dyn2DBuf = gl.createBuffer();
 
       // =====================================================
       // 3D Matrix Math (Column-Major)
@@ -1114,34 +1204,40 @@
         const cy = Math.cos(rotY), syR = Math.sin(rotY);
         const cz = Math.cos(rotZ), szR = Math.sin(rotZ);
 
-        const m00 = cy * cz * sx;
-        const m01 = szR * sx;
-        const m02 = -syR * cz * sx;
-
-        const m10 = -cy * szR * sy;
-        const m11 = cz * sy;
-        const m12 = syR * szR * sy;
-
-        const m20 = syR * sz;
-        const m21 = 0;
-        const m22 = cy * sz;
-
         return new Float32Array([
-          m00, m01, m02, 0,
-          m10, m11, m12, 0,
-          m20, m21, m22, 0,
-          tx,  ty,  tz,  1
+          cy * cz * sx, szR * sx, -syR * cz * sx, 0,
+          -cy * szR * sy, cz * sy, syR * szR * sy, 0,
+          syR * sz, 0, cy * sz, 0,
+          tx, ty, tz, 1
         ]);
       }
 
+      const MAT4_IDENTITY = mat4Transform(0, 0, 0);
+
       // =====================================================
-      // Geometry Builders
+      // Geometry Builders (Sleek 3D Sports Car, Shadow, Props)
       // =====================================================
+      function pushTri(arr, p0, p1, p2, n, col) {
+        arr.push(
+          p0[0], p0[1], p0[2], n[0], n[1], n[2], col[0], col[1], col[2],
+          p1[0], p1[1], p1[2], n[0], n[1], n[2], col[0], col[1], col[2],
+          p2[0], p2[1], p2[2], n[0], n[1], n[2], col[0], col[1], col[2]
+        );
+      }
+
       function pushQuad(arr, p0, p1, p2, p3, n, col) {
-        const verts = [p0, p1, p2, p0, p2, p3];
-        for (const p of verts) {
-          arr.push(p[0], p[1], p[2], n[0], n[1], n[2], col[0], col[1], col[2]);
-        }
+        pushTri(arr, p0, p1, p2, n, col);
+        pushTri(arr, p0, p2, p3, n, col);
+      }
+
+      function pushSlopedQuad(arr, p0, p1, p2, p3, col) {
+        const ux = p1[0] - p0[0], uy = p1[1] - p0[1], uz = p1[2] - p0[2];
+        const vx = p2[0] - p0[0], vy = p2[1] - p0[1], vz = p2[2] - p0[2];
+        let nx = uy * vz - uz * vy;
+        let ny = uz * vx - ux * vz;
+        let nz = ux * vy - uy * vx;
+        const len = Math.hypot(nx, ny, nz) || 1;
+        pushQuad(arr, p0, p1, p2, p3, [nx / len, ny / len, nz / len], col);
       }
 
       function pushBox(arr, cx, cy, cz, w, h, d, col) {
@@ -1164,163 +1260,213 @@
         return { buffer: buf, count: data.length / 9 };
       }
 
-      function drawMesh(mesh, modelMat) {
+      function drawMesh3D(mesh, modelMat, specular = 0.0, alpha = 1.0, fogDensity = 1.0) {
         gl.bindBuffer(gl.ARRAY_BUFFER, mesh.buffer);
         const stride = 9 * 4;
-        gl.enableVertexAttribArray(loc.aPos);
-        gl.vertexAttribPointer(loc.aPos, 3, gl.FLOAT, false, stride, 0);
-        gl.enableVertexAttribArray(loc.aNormal);
-        gl.vertexAttribPointer(loc.aNormal, 3, gl.FLOAT, false, stride, 3 * 4);
-        gl.enableVertexAttribArray(loc.aColor);
-        gl.vertexAttribPointer(loc.aColor, 3, gl.FLOAT, false, stride, 6 * 4);
+        gl.enableVertexAttribArray(loc3D.aPos);
+        gl.vertexAttribPointer(loc3D.aPos, 3, gl.FLOAT, false, stride, 0);
+        gl.enableVertexAttribArray(loc3D.aNormal);
+        gl.vertexAttribPointer(loc3D.aNormal, 3, gl.FLOAT, false, stride, 3 * 4);
+        gl.enableVertexAttribArray(loc3D.aColor);
+        gl.vertexAttribPointer(loc3D.aColor, 3, gl.FLOAT, false, stride, 6 * 4);
 
-        gl.uniformMatrix4fv(loc.uModel, false, modelMat);
+        gl.uniformMatrix4fv(loc3D.uModel, false, modelMat);
+        gl.uniform1f(loc3D.uSpecular, specular);
+        gl.uniform1f(loc3D.uAlpha, alpha);
+        gl.uniform1f(loc3D.uFogDensity, fogDensity);
         gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
       }
 
-      const SEG_LEN = 4.0;
-      const ROAD_HALF = 6.5;
-
-      function buildTrackMesh(theme) {
+      // Sleek Sports Car Mesh with Sloped Hood, Windshield, Diffuser, Wing & Wheel Arches
+      function buildSportsCarMesh(bodyCol, darkCol, cabinCol, accentCol) {
         const d = [];
-        for (let i = -3; i < 48; i++) {
-          const z1 = -i * SEG_LEN;
-          const z0 = z1 - SEG_LEN;
-          const alt = Math.abs(i) % 2 === 0;
+        // Lower splitter & chassis base
+        pushBox(d, 0, 0.28, 0.0, 1.98, 0.22, 4.15, [0.09, 0.11, 0.15]);
+        // Main sculpted body
+        pushBox(d, 0, 0.50, 0.15, 1.92, 0.34, 3.35, bodyCol);
+        // Side skirts / air intakes
+        pushBox(d, -0.98, 0.44, 0.15, 0.10, 0.24, 1.9, darkCol);
+        pushBox(d,  0.98, 0.44, 0.15, 0.10, 0.24, 1.9, darkCol);
+        // Sloped front hood (wedge)
+        pushSlopedQuad(d, [-0.88, 0.67, -1.45], [0.88, 0.67, -1.45], [0.80, 0.42, -2.28], [-0.80, 0.42, -2.28], bodyCol);
+        pushBox(d, 0, 0.35, -1.95, 1.72, 0.22, 0.72, bodyCol);
+        // Center racing stripe on hood & roof
+        pushSlopedQuad(d, [-0.18, 0.68, -1.46], [0.18, 0.68, -1.46], [0.15, 0.435, -2.26], [-0.15, 0.435, -2.26], accentCol);
 
-          const gLeft = alt ? theme.groundLeftA : theme.groundLeftB;
-          const gRight = alt ? theme.groundRightA : theme.groundRightB;
-          const roadCol = alt ? theme.roadA : theme.roadB;
-          const curbCol = alt ? theme.curbA : theme.curbB;
+        // Sloped windshield & aerodynamic cockpit canopy (CCW outward normals)
+        const glassCol = [0.14, 0.22, 0.34];
+        pushSlopedQuad(d, [-0.58, 1.04, -0.35], [0.58, 1.04, -0.35], [0.72, 0.67, -1.15], [-0.72, 0.67, -1.15], glassCol);
+        // Roof
+        pushQuad(d, [-0.58, 1.04, 0.65], [0.58, 1.04, 0.65], [0.58, 1.04, -0.35], [-0.58, 1.04, -0.35], [0, 1, 0], cabinCol);
+        // Rear sloped fastback glass
+        pushSlopedQuad(d, [-0.72, 0.68, 1.65], [0.72, 0.68, 1.65], [0.58, 1.04, 0.65], [-0.58, 1.04, 0.65], glassCol);
+        // Cabin sides
+        pushSlopedQuad(d, [-0.76, 0.67, -1.05], [-0.76, 0.67, 1.45], [-0.58, 1.04, 0.65], [-0.58, 1.04, -0.35], cabinCol);
+        pushSlopedQuad(d, [0.76, 0.67, 1.45], [0.76, 0.67, -1.05], [0.58, 1.04, -0.35], [0.58, 1.04, 0.65], cabinCol);
 
-          pushQuad(d, [-90, -0.02, z1], [-ROAD_HALF - 0.8, -0.02, z1], [-ROAD_HALF - 0.8, -0.02, z0], [-90, -0.02, z0], [0, 1, 0], gLeft);
-          pushQuad(d, [ROAD_HALF + 0.8, -0.02, z1], [90, -0.02, z1], [90, -0.02, z0], [ROAD_HALF + 0.8, -0.02, z0], [0, 1, 0], gRight);
+        // GT Rear Wing + Struts
+        pushBox(d, 0, 1.04, 1.88, 2.04, 0.08, 0.42, accentCol);
+        pushBox(d, -1.02, 1.02, 1.88, 0.08, 0.26, 0.48, darkCol);
+        pushBox(d,  1.02, 1.02, 1.88, 0.08, 0.26, 0.48, darkCol);
+        pushBox(d, -0.58, 0.84, 1.82, 0.09, 0.34, 0.22, [0.1, 0.12, 0.18]);
+        pushBox(d,  0.58, 0.84, 1.82, 0.09, 0.34, 0.22, [0.1, 0.12, 0.18]);
 
-          pushQuad(d, [-ROAD_HALF - 0.8, 0.02, z1], [-ROAD_HALF, 0.02, z1], [-ROAD_HALF, 0.02, z0], [-ROAD_HALF - 0.8, 0.02, z0], [0, 1, 0], curbCol);
-          pushQuad(d, [ROAD_HALF, 0.02, z1], [ROAD_HALF + 0.8, 0.02, z1], [ROAD_HALF + 0.8, 0.02, z0], [ROAD_HALF, 0.02, z0], [0, 1, 0], curbCol);
+        // Rear diffuser & twin exhaust pipes
+        pushBox(d, 0, 0.26, 2.02, 1.56, 0.22, 0.18, [0.06, 0.07, 0.10]);
+        pushBox(d, -0.38, 0.28, 2.10, 0.20, 0.14, 0.16, [0.72, 0.76, 0.84]);
+        pushBox(d,  0.38, 0.28, 2.10, 0.20, 0.14, 0.16, [0.72, 0.76, 0.84]);
 
-          pushQuad(d, [-ROAD_HALF, 0, z1], [ROAD_HALF, 0, z1], [ROAD_HALF, 0, z0], [-ROAD_HALF, 0, z0], [0, 1, 0], roadCol);
+        // Standard Tail lights & Headlights
+        pushBox(d, -0.62, 0.54, 1.95, 0.48, 0.13, 0.08, [0.85, 0.12, 0.18]);
+        pushBox(d,  0.62, 0.54, 1.95, 0.48, 0.13, 0.08, [0.85, 0.12, 0.18]);
+        pushBox(d, -0.60, 0.42, -2.30, 0.42, 0.11, 0.08, [0.95, 0.98, 1.0]);
+        pushBox(d,  0.60, 0.42, -2.30, 0.42, 0.11, 0.08, [0.95, 0.98, 1.0]);
 
-          if (alt) {
-            for (const lx of [-2.16, 2.16]) {
-              pushQuad(d, [lx - 0.09, 0.015, z1 - 0.6], [lx + 0.09, 0.015, z1 - 0.6], [lx + 0.09, 0.015, z0 + 0.6], [lx - 0.09, 0.015, z0 + 0.6], [0, 1, 0], theme.lane);
-            }
-          }
+        // 4 Wide Tires + Metallic Rims
+        const tire = [0.07, 0.08, 0.11];
+        const rim = [0.74, 0.79, 0.88];
+        for (const [wx, wz] of [[-1.0, -1.25], [1.0, -1.25], [-1.0, 1.25], [1.0, 1.25]]) {
+          pushBox(d, wx, 0.32, wz, 0.32, 0.62, 0.72, tire);
+          pushBox(d, wx + (wx < 0 ? -0.16 : 0.16), 0.32, wz, 0.04, 0.34, 0.36, rim);
         }
+
         return createMesh(d);
       }
 
-      function buildCarMesh(bodyCol, cabinCol, accentCol) {
+      // Ground Contact Drop Shadow under cars
+      function buildShadowMesh() {
         const d = [];
-        pushBox(d, 0, 0.45, 0, 1.85, 0.48, 3.8, bodyCol);
-        pushBox(d, 0, 0.36, -2.0, 1.65, 0.32, 0.6, bodyCol);
-        pushBox(d, 0, 0.88, 0.15, 1.38, 0.44, 1.75, cabinCol);
-        pushBox(d, 0, 0.95, 1.72, 1.92, 0.1, 0.38, accentCol);
-        pushBox(d, -0.68, 0.78, 1.7, 0.12, 0.3, 0.22, [0.1, 0.12, 0.18]);
-        pushBox(d, 0.68, 0.78, 1.7, 0.12, 0.3, 0.22, [0.1, 0.12, 0.18]);
-        pushBox(d, -0.58, 0.5, 1.92, 0.44, 0.14, 0.08, [1.0, 0.18, 0.25]);
-        pushBox(d, 0.58, 0.5, 1.92, 0.44, 0.14, 0.08, [1.0, 0.18, 0.25]);
-        pushBox(d, -0.56, 0.44, -2.28, 0.38, 0.14, 0.08, [0.95, 0.98, 1.0]);
-        pushBox(d, 0.56, 0.44, -2.28, 0.38, 0.14, 0.08, [0.95, 0.98, 1.0]);
-        const wheelCol = [0.08, 0.09, 0.12];
-        pushBox(d, -0.96, 0.3, -1.18, 0.28, 0.58, 0.68, wheelCol);
-        pushBox(d, 0.96, 0.3, -1.18, 0.28, 0.58, 0.68, wheelCol);
-        pushBox(d, -0.96, 0.3, 1.18, 0.28, 0.58, 0.68, wheelCol);
-        pushBox(d, 0.96, 0.3, 1.18, 0.28, 0.58, 0.68, wheelCol);
+        pushQuad(d, [-1.25, 0.03, 2.35], [1.25, 0.03, 2.35], [1.25, 0.03, -2.45], [-1.25, 0.03, -2.45], [0, 1, 0], [0.02, 0.03, 0.06]);
+        return createMesh(d);
+      }
+
+      // Bright Brake Light Glow when braking or drifting
+      function buildBrakeGlowMesh() {
+        const d = [];
+        pushBox(d, -0.62, 0.54, 2.01, 0.58, 0.20, 0.08, [1.0, 0.22, 0.26]);
+        pushBox(d,  0.62, 0.54, 2.01, 0.58, 0.20, 0.08, [1.0, 0.22, 0.26]);
         return createMesh(d);
       }
 
       function buildPropCity() {
         const d = [];
-        pushBox(d, 0, 2.4, 0, 0.55, 4.8, 0.55, [0.18, 0.24, 0.38]);
-        pushBox(d, 0, 4.9, 0, 0.9, 0.5, 0.9, [0.22, 0.74, 0.97]);
+        pushBox(d, 0, 2.5, 0, 0.45, 5.0, 0.45, [0.18, 0.24, 0.38]);
+        pushBox(d, 0, 5.05, 0, 1.1, 0.42, 0.85, [0.22, 0.78, 1.0]);
+        // Background cyber tower slightly behind the lamp
+        pushBox(d, 0, 5.5, 0, 2.4, 11.0, 2.4, [0.10, 0.13, 0.24]);
+        pushBox(d, 0, 8.5, 1.24, 1.6, 0.35, 0.08, [0.24, 0.76, 1.0]);
+        pushBox(d, 0, 6.2, 1.24, 1.6, 0.35, 0.08, [0.96, 0.30, 0.52]);
         return createMesh(d);
       }
 
       function buildPropPalm() {
         const d = [];
-        const trunk = [0.46, 0.30, 0.18];
-        const leaf = [0.16, 0.64, 0.32];
-        pushBox(d, 0, 1.5, 0, 0.48, 3.0, 0.48, trunk);
-        pushBox(d, 0.15, 3.8, 0, 0.4, 2.0, 0.4, trunk);
-        pushBox(d, 0.2, 4.9, 0, 3.2, 0.35, 0.75, leaf);
-        pushBox(d, 0.2, 4.9, 0, 0.75, 0.35, 3.2, leaf);
-        pushBox(d, 0.2, 5.2, 0, 1.6, 0.32, 1.6, [0.22, 0.74, 0.38]);
+        const trunk = [0.48, 0.30, 0.18];
+        const leaf = [0.14, 0.64, 0.30];
+        pushBox(d, 0, 1.5, 0, 0.50, 3.0, 0.50, trunk);
+        pushBox(d, 0.16, 3.8, 0, 0.42, 2.0, 0.42, trunk);
+        pushBox(d, 0.22, 4.95, 0, 3.6, 0.34, 0.80, leaf);
+        pushBox(d, 0.22, 4.95, 0, 0.80, 0.34, 3.6, leaf);
+        pushBox(d, 0.22, 5.28, 0, 1.7, 0.34, 1.7, [0.22, 0.76, 0.38]);
         return createMesh(d);
       }
 
       function buildPropPine() {
         const d = [];
         const pine = [0.10, 0.34, 0.24];
-        const snow = [0.92, 0.96, 1.0];
+        const snow = [0.94, 0.97, 1.0];
         pushBox(d, 0, 0.7, 0, 0.55, 1.4, 0.55, [0.34, 0.22, 0.14]);
-        pushBox(d, 0, 2.0, 0, 2.6, 1.3, 2.6, pine);
-        pushBox(d, 0, 2.75, 0, 2.3, 0.25, 2.3, snow);
-        pushBox(d, 0, 3.5, 0, 1.9, 1.2, 1.9, pine);
-        pushBox(d, 0, 4.2, 0, 1.6, 0.25, 1.6, snow);
-        pushBox(d, 0, 4.85, 0, 1.1, 1.0, 1.1, pine);
-        pushBox(d, 0, 5.45, 0, 0.85, 0.3, 0.85, snow);
+        pushBox(d, 0, 2.0, 0, 2.8, 1.3, 2.8, pine);
+        pushBox(d, 0, 2.75, 0, 2.5, 0.26, 2.5, snow);
+        pushBox(d, 0, 3.55, 0, 2.0, 1.2, 2.0, pine);
+        pushBox(d, 0, 4.25, 0, 1.7, 0.26, 1.7, snow);
+        pushBox(d, 0, 4.95, 0, 1.15, 1.0, 1.15, pine);
+        pushBox(d, 0, 5.55, 0, 0.85, 0.3, 0.85, snow);
         return createMesh(d);
       }
 
       function buildPropRock() {
         const d = [];
-        pushBox(d, 0, 1.4, 0, 2.8, 2.8, 2.4, [0.64, 0.28, 0.16]);
-        pushBox(d, 0, 3.4, 0, 2.1, 1.5, 1.8, [0.74, 0.34, 0.18]);
-        pushBox(d, 0, 4.5, 0, 1.4, 0.9, 1.2, [0.84, 0.42, 0.22]);
+        pushBox(d, 0, 1.6, 0, 3.2, 3.2, 2.6, [0.64, 0.28, 0.16]);
+        pushBox(d, 0, 3.9, 0, 2.4, 1.6, 2.0, [0.74, 0.34, 0.18]);
+        pushBox(d, 0, 5.1, 0, 1.5, 1.0, 1.3, [0.86, 0.44, 0.22]);
         return createMesh(d);
       }
 
       function buildPropVolcano() {
         const d = [];
-        pushBox(d, 0, 1.5, 0, 1.8, 3.0, 1.8, [0.16, 0.13, 0.15]);
-        pushBox(d, 0, 3.5, 0, 1.2, 1.4, 1.2, [0.22, 0.14, 0.16]);
-        pushBox(d, 0, 4.6, 0, 0.85, 1.1, 0.85, [0.98, 0.32, 0.12]);
-        pushBox(d, 0, 5.3, 0, 0.5, 0.5, 0.5, [1.0, 0.78, 0.18]);
+        pushBox(d, 0, 1.6, 0, 2.0, 3.2, 2.0, [0.16, 0.12, 0.14]);
+        pushBox(d, 0, 3.7, 0, 1.3, 1.5, 1.3, [0.24, 0.14, 0.16]);
+        pushBox(d, 0, 4.85, 0, 0.9, 1.1, 0.9, [0.98, 0.32, 0.12]);
+        pushBox(d, 0, 5.55, 0, 0.55, 0.55, 0.55, [1.0, 0.82, 0.20]);
         return createMesh(d);
       }
 
       function buildChevronMesh() {
         const d = [];
         pushBox(d, 0, 1.3, 0, 0.28, 2.6, 0.28, [0.16, 0.2, 0.3]);
-        pushBox(d, 0, 2.45, 0, 1.5, 1.15, 0.24, [0.98, 0.76, 0.08]);
-        pushBox(d, 0, 2.45, 0.14, 0.85, 0.55, 0.08, [0.95, 0.18, 0.28]);
+        pushBox(d, 0, 2.45, 0, 1.6, 1.2, 0.24, [0.98, 0.78, 0.08]);
+        pushBox(d, 0, 2.45, 0.14, 0.9, 0.58, 0.08, [0.95, 0.18, 0.28]);
         return createMesh(d);
       }
 
       function buildArchMesh(barCol) {
         const d = [];
         const postCol = [0.18, 0.24, 0.36];
-        pushBox(d, -ROAD_HALF - 1.1, 3.6, 0, 0.8, 7.2, 0.8, postCol);
-        pushBox(d, ROAD_HALF + 1.1, 3.6, 0, 0.8, 7.2, 0.8, postCol);
-        pushBox(d, 0, 6.8, 0, (ROAD_HALF + 1.5) * 2, 1.1, 0.9, barCol);
+        pushBox(d, -ROAD_HALF - 1.2, 3.7, 0, 0.85, 7.4, 0.85, postCol);
+        pushBox(d,  ROAD_HALF + 1.2, 3.7, 0, 0.85, 7.4, 0.85, postCol);
+        pushBox(d, 0, 7.0, 0, (ROAD_HALF + 1.6) * 2, 1.15, 0.95, barCol);
         return createMesh(d);
       }
 
       function buildBoostPadMesh() {
         const d = [];
-        pushBox(d, 0, 0.04, 0, 2.4, 0.06, 5.2, [0.96, 0.62, 0.06]);
+        pushBox(d, 0, 0.04, 0, 2.6, 0.06, 5.4, [0.98, 0.62, 0.06]);
+        pushBox(d, 0, 0.06, -0.6, 1.5, 0.05, 1.2, [1.0, 0.94, 0.65]);
+        pushBox(d, 0, 0.06,  1.2, 1.5, 0.05, 1.2, [1.0, 0.94, 0.65]);
         return createMesh(d);
       }
 
       function buildFlameMesh() {
         const d = [];
-        pushBox(d, -0.35, 0.36, 2.3, 0.24, 0.18, 0.95, [0.98, 0.68, 0.12]);
-        pushBox(d, 0.35, 0.36, 2.3, 0.24, 0.18, 0.95, [0.98, 0.68, 0.12]);
+        pushBox(d, -0.38, 0.30, 2.55, 0.24, 0.18, 1.1, [0.25, 0.84, 1.0]);
+        pushBox(d,  0.38, 0.30, 2.55, 0.24, 0.18, 1.1, [0.25, 0.84, 1.0]);
+        pushBox(d, -0.38, 0.30, 2.40, 0.14, 0.12, 0.65, [1.0, 0.94, 0.65]);
+        pushBox(d,  0.38, 0.30, 2.40, 0.14, 0.12, 0.65, [1.0, 0.94, 0.65]);
         return createMesh(d);
       }
 
       function buildSparkMesh(col) {
         const d = [];
-        pushBox(d, -1.05, 0.22, 1.65, 0.26, 0.22, 0.75, col);
-        pushBox(d, 1.05, 0.22, 1.65, 0.26, 0.22, 0.75, col);
-        pushBox(d, -1.25, 0.38, 1.95, 0.18, 0.16, 0.45, [1.0, 0.98, 0.9]);
-        pushBox(d, 1.25, 0.38, 1.95, 0.18, 0.16, 0.45, [1.0, 0.98, 0.9]);
+        pushBox(d, -1.06, 0.22, 1.65, 0.26, 0.22, 0.78, col);
+        pushBox(d,  1.06, 0.22, 1.65, 0.26, 0.22, 0.78, col);
+        pushBox(d, -1.28, 0.40, 1.98, 0.18, 0.16, 0.48, [1.0, 0.98, 0.92]);
+        pushBox(d,  1.28, 0.40, 1.98, 0.18, 0.16, 0.48, [1.0, 0.98, 0.92]);
         return createMesh(d);
       }
 
+      function buildUnitCube(col) {
+        const d = [];
+        pushBox(d, 0, 0, 0, 1, 1, 1, col);
+        return createMesh(d);
+      }
+
+      function buildSkidMarkMesh() {
+        const d = [];
+        pushQuad(d, [-0.22, 0.028, 1.1], [0.22, 0.028, 1.1], [0.22, 0.028, -1.1], [-0.22, 0.028, -1.1], [0, 1, 0], [0.05, 0.05, 0.07]);
+        return createMesh(d);
+      }
+
+      const SEG_LEN = 3.6;
+      const ROAD_HALF = 6.6;
+      const VISIBLE_SEGS = 56; // ~200m forward true spline visibility
+
+      // Dynamic buffer for true spline 3D road segments (rebuilt per viewport)
+      const dynTrackBuf = gl.createBuffer();
+      const TRACK_MAX_FLOATS = (VISIBLE_SEGS + 4) * 10 * 6 * 9;
+      const trackVerts = new Float32Array(TRACK_MAX_FLOATS);
+
       const meshes = {
-        tracks: TRACKS.map((t) => buildTrackMesh(t)),
         arches: TRACKS.map((t) => buildArchMesh(t.archCol)),
         props: {
           city: buildPropCity(),
@@ -1329,17 +1475,22 @@
           rock: buildPropRock(),
           volcano: buildPropVolcano()
         },
-        playerCars: PLAYER_CONFIGS.map((c) => buildCarMesh(c.body, c.cabin, c.accent)),
+        playerCars: PLAYER_CONFIGS.map((c) => buildSportsCarMesh(c.body, c.bodyDark, c.cabin, c.accent)),
+        shadow: buildShadowMesh(),
+        brakeGlow: buildBrakeGlowMesh(),
         chevron: buildChevronMesh(),
-        finishArch: buildArchMesh([0.98, 0.78, 0.14]),
+        finishArch: buildArchMesh([0.98, 0.80, 0.14]),
         boostPad: buildBoostPadMesh(),
         flame: buildFlameMesh(),
         sparkOrange: buildSparkMesh([0.98, 0.58, 0.08]),
-        sparkBlue: buildSparkMesh([0.22, 0.82, 1.0])
+        sparkBlue: buildSparkMesh([0.22, 0.86, 1.0]),
+        smokeCube: buildUnitCube([0.88, 0.92, 0.98]),
+        dustCube: buildUnitCube([0.74, 0.56, 0.38]),
+        skidMark: buildSkidMarkMesh()
       };
 
       // =====================================================
-      // Course Sampling (Track-specific)
+      // Course Spline Sampling & Real-Time Ahead Curve Builder
       // =====================================================
       function smoothstep(t) {
         const c = Math.max(0, Math.min(1, t));
@@ -1363,7 +1514,7 @@
         }
         const cur = segs[segIdx];
         const prev = segs[(segIdx - 1 + segs.length) % segs.length];
-        const blendLen = 36;
+        const blendLen = 38;
         const local = d - cur.start;
         let curve = cur.curve;
         let hill = cur.hill;
@@ -1379,8 +1530,301 @@
         };
       }
 
+      // Compute true 3D spline centerline ahead of player (so distant curves & hills bend naturally!)
+      const splineX = new Float32Array(VISIBLE_SEGS + 4);
+      const splineY = new Float32Array(VISIBLE_SEGS + 4);
+      const splineYaw = new Float32Array(VISIBLE_SEGS + 4);
+
+      function computeSpline(baseDist, track) {
+        const frac = (baseDist % SEG_LEN) / SEG_LEN;
+        let x = 0;
+        let y = 0;
+        let dx = 0;
+        let dy = 0;
+
+        // Index 0 is 2 segments behind player, index 2 is right at player's segment
+        for (let i = 0; i <= VISIBLE_SEGS + 2; i++) {
+          const segOffset = i - 2;
+          const worldD = baseDist + (segOffset - frac) * SEG_LEN;
+          const s = sampleCourse(worldD, track);
+
+          if (i <= 2) {
+            splineX[i] = 0;
+            splineY[i] = 0;
+            splineYaw[i] = 0;
+          } else {
+            dx += s.curve * 0.046;
+            dy += s.hill * 0.032;
+            x += dx;
+            y += dy;
+            splineX[i] = x;
+            splineY[i] = y;
+            splineYaw[i] = Math.atan2(dx, SEG_LEN);
+          }
+        }
+      }
+
+      function evalSplineAtRelDist(relDist) {
+        const f = relDist / SEG_LEN + 2.0;
+        const idx = Math.max(0, Math.min(VISIBLE_SEGS + 1, Math.floor(f)));
+        const t = Math.max(0, Math.min(1, f - idx));
+        return {
+          cx: splineX[idx] + (splineX[idx + 1] - splineX[idx]) * t,
+          cy: splineY[idx] + (splineY[idx + 1] - splineY[idx]) * t,
+          yaw: splineYaw[idx] + (splineYaw[idx + 1] - splineYaw[idx]) * t
+        };
+      }
+
+      function buildDynamicTrackGeometry(baseDist, track) {
+        const baseSegIdx = Math.floor(baseDist / SEG_LEN);
+        const fracZ = baseDist % SEG_LEN;
+        let ptr = 0;
+
+        function writeQuad(x0, y0, z0, x1, y1, z1, x2, y2, z2, x3, y3, z3, col) {
+          const r = col[0], g = col[1], b = col[2];
+          // Tri 1
+          trackVerts[ptr++] = x0; trackVerts[ptr++] = y0; trackVerts[ptr++] = z0;
+          trackVerts[ptr++] = 0;  trackVerts[ptr++] = 1;  trackVerts[ptr++] = 0;
+          trackVerts[ptr++] = r;  trackVerts[ptr++] = g;  trackVerts[ptr++] = b;
+
+          trackVerts[ptr++] = x1; trackVerts[ptr++] = y1; trackVerts[ptr++] = z1;
+          trackVerts[ptr++] = 0;  trackVerts[ptr++] = 1;  trackVerts[ptr++] = 0;
+          trackVerts[ptr++] = r;  trackVerts[ptr++] = g;  trackVerts[ptr++] = b;
+
+          trackVerts[ptr++] = x2; trackVerts[ptr++] = y2; trackVerts[ptr++] = z2;
+          trackVerts[ptr++] = 0;  trackVerts[ptr++] = 1;  trackVerts[ptr++] = 0;
+          trackVerts[ptr++] = r;  trackVerts[ptr++] = g;  trackVerts[ptr++] = b;
+
+          // Tri 2
+          trackVerts[ptr++] = x0; trackVerts[ptr++] = y0; trackVerts[ptr++] = z0;
+          trackVerts[ptr++] = 0;  trackVerts[ptr++] = 1;  trackVerts[ptr++] = 0;
+          trackVerts[ptr++] = r;  trackVerts[ptr++] = g;  trackVerts[ptr++] = b;
+
+          trackVerts[ptr++] = x2; trackVerts[ptr++] = y2; trackVerts[ptr++] = z2;
+          trackVerts[ptr++] = 0;  trackVerts[ptr++] = 1;  trackVerts[ptr++] = 0;
+          trackVerts[ptr++] = r;  trackVerts[ptr++] = g;  trackVerts[ptr++] = b;
+
+          trackVerts[ptr++] = x3; trackVerts[ptr++] = y3; trackVerts[ptr++] = z3;
+          trackVerts[ptr++] = 0;  trackVerts[ptr++] = 1;  trackVerts[ptr++] = 0;
+          trackVerts[ptr++] = r;  trackVerts[ptr++] = g;  trackVerts[ptr++] = b;
+        }
+
+        for (let i = 0; i <= VISIBLE_SEGS; i++) {
+          const segNum = baseSegIdx + (i - 2);
+          const alt = ((segNum % 2) + 2) % 2 === 0;
+
+          const zNear = -(i - 2) * SEG_LEN + fracZ;
+          const zFar = zNear - SEG_LEN;
+
+          const cx0 = splineX[i],     cy0 = splineY[i];
+          const cx1 = splineX[i + 1], cy1 = splineY[i + 1];
+
+          const gLeft = alt ? track.groundLeftA : track.groundLeftB;
+          const gRight = alt ? track.groundRightA : track.groundRightB;
+          const roadCol = alt ? track.roadA : track.roadB;
+          const curbCol = alt ? track.curbA : track.curbB;
+
+          // Wide ground left & right
+          writeQuad(cx0 - 110, cy0 - 0.03, zNear, cx0 - ROAD_HALF - 0.9, cy0 - 0.03, zNear, cx1 - ROAD_HALF - 0.9, cy1 - 0.03, zFar, cx1 - 110, cy1 - 0.03, zFar, gLeft);
+          writeQuad(cx0 + ROAD_HALF + 0.9, cy0 - 0.03, zNear, cx0 + 110, cy0 - 0.03, zNear, cx1 + 110, cy1 - 0.03, zFar, cx1 + ROAD_HALF + 0.9, cy1 - 0.03, zFar, gRight);
+
+          // Rumble Curbs
+          writeQuad(cx0 - ROAD_HALF - 0.9, cy0 + 0.02, zNear, cx0 - ROAD_HALF, cy0 + 0.02, zNear, cx1 - ROAD_HALF, cy1 + 0.02, zFar, cx1 - ROAD_HALF - 0.9, cy1 + 0.02, zFar, curbCol);
+          writeQuad(cx0 + ROAD_HALF, cy0 + 0.02, zNear, cx0 + ROAD_HALF + 0.9, cy0 + 0.02, zNear, cx1 + ROAD_HALF + 0.9, cy1 + 0.02, zFar, cx1 + ROAD_HALF, cy1 + 0.02, zFar, curbCol);
+
+          // Main Asphalt
+          writeQuad(cx0 - ROAD_HALF, cy0, zNear, cx0 + ROAD_HALF, cy0, zNear, cx1 + ROAD_HALF, cy1, zFar, cx1 - ROAD_HALF, cy1, zFar, roadCol);
+
+          // Crisp Road Edge Lines
+          writeQuad(cx0 - ROAD_HALF + 0.16, cy0 + 0.015, zNear, cx0 - ROAD_HALF + 0.34, cy0 + 0.015, zNear, cx1 - ROAD_HALF + 0.34, cy1 + 0.015, zFar, cx1 - ROAD_HALF + 0.16, cy1 + 0.015, zFar, track.edgeLine);
+          writeQuad(cx0 + ROAD_HALF - 0.34, cy0 + 0.015, zNear, cx0 + ROAD_HALF - 0.16, cy0 + 0.015, zNear, cx1 + ROAD_HALF - 0.16, cy1 + 0.015, zFar, cx1 + ROAD_HALF - 0.34, cy1 + 0.015, zFar, track.edgeLine);
+
+          // Dashed Lane Dividers
+          if (alt) {
+            for (const lx of [-2.2, 2.2]) {
+              writeQuad(cx0 + lx - 0.09, cy0 + 0.016, zNear, cx0 + lx + 0.09, cy0 + 0.016, zNear, cx1 + lx + 0.09, cy1 + 0.016, zFar, cx1 + lx - 0.09, cy1 + 0.016, zFar, track.lane);
+            }
+          }
+        }
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, dynTrackBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, trackVerts.subarray(0, ptr), gl.DYNAMIC_DRAW);
+        return ptr / 9;
+      }
+
       // =====================================================
-      // Race & World State
+      // 2D Screen-Space Parallax Sky, Sun, Horizon & Speed Lines
+      // =====================================================
+      function push2DQuad(arr, x0, y0, x1, y1, cBot, cTop) {
+        // 2 triangles, each vertex = (x, y, r, g, b, a)
+        const v0 = [x0, y0, ...cBot];
+        const v1 = [x1, y0, ...cBot];
+        const v2 = [x1, y1, ...cTop];
+        const v3 = [x0, y1, ...cTop];
+        arr.push(...v0, ...v1, ...v2, ...v0, ...v2, ...v3);
+      }
+
+      function push2DTri(arr, x0, y0, x1, y1, x2, y2, col) {
+        arr.push(x0, y0, ...col, x1, y1, ...col, x2, y2, ...col);
+      }
+
+      function disable3DAttribs() {
+        gl.disableVertexAttribArray(loc3D.aPos);
+        gl.disableVertexAttribArray(loc3D.aNormal);
+        gl.disableVertexAttribArray(loc3D.aColor);
+      }
+
+      function disable2DAttribs() {
+        gl.disableVertexAttribArray(loc2D.aPos);
+        gl.disableVertexAttribArray(loc2D.aColor);
+      }
+
+      function renderBackdrop2D(track, heading, hillPitch, speedRatio, boosting) {
+        disable3DAttribs();
+        gl.useProgram(prog2D);
+        gl.disable(gl.DEPTH_TEST);
+        gl.disable(gl.CULL_FACE);
+        gl.depthMask(false);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+        const verts = [];
+        const horizonY = Math.max(-0.18, Math.min(0.24, 0.04 - hillPitch * 0.12));
+
+        // Sky Upper & Lower Gradient
+        push2DQuad(verts, -1, horizonY, 1, 0.48, [...track.fog, 1], [...track.skyMid, 1]);
+        push2DQuad(verts, -1, 0.48, 1, 1.0, [...track.skyMid, 1], [...track.skyTop, 1]);
+        // Below horizon fill (matches fog)
+        push2DQuad(verts, -1, -1, 1, horizonY, [...track.fog, 1], [...track.fog, 1]);
+
+        // Parallax Sun / Moon (wraps smoothly as heading turns)
+        const sunOffset = (((-heading * 0.28) % 2.6) + 3.9) % 2.6 - 1.3;
+        const sunX = sunOffset;
+        const sunY = horizonY + track.sunY;
+        const sunR = 0.13;
+        const segs = 16;
+        // Soft Halo
+        for (let i = 0; i < segs; i++) {
+          const a0 = (i / segs) * Math.PI * 2;
+          const a1 = ((i + 1) / segs) * Math.PI * 2;
+          verts.push(
+            sunX, sunY, track.sunCol[0], track.sunCol[1], track.sunCol[2], 0.35,
+            sunX + Math.cos(a0) * sunR * 1.9, sunY + Math.sin(a0) * sunR * 2.5, track.sunCol[0], track.sunCol[1], track.sunCol[2], 0.0,
+            sunX + Math.cos(a1) * sunR * 1.9, sunY + Math.sin(a1) * sunR * 2.5, track.sunCol[0], track.sunCol[1], track.sunCol[2], 0.0
+          );
+        }
+        // Core Disk
+        for (let i = 0; i < segs; i++) {
+          const a0 = (i / segs) * Math.PI * 2;
+          const a1 = ((i + 1) / segs) * Math.PI * 2;
+          push2DTri(
+            verts,
+            sunX, sunY,
+            sunX + Math.cos(a0) * sunR * 0.72, sunY + Math.sin(a0) * sunR * 1.15,
+            sunX + Math.cos(a1) * sunR * 0.72, sunY + Math.sin(a1) * sunR * 1.15,
+            [...track.sunCol, 0.95]
+          );
+        }
+
+        // Parallax Distant Silhouette Layer (Mountains / City Skyline / Mesas / Volcanoes)
+        const shift = ((-heading * 0.45) % 1.0 + 1.0) % 1.0;
+        const colA = [...track.horizonColA, 1];
+        const colB = [...track.horizonColB, 1];
+
+        for (let rep = -1; rep <= 2; rep++) {
+          const base = -1.0 + shift + rep * 1.0;
+          if (track.horizonType === "city") {
+            const bldgs = [
+              [0.02, 0.11, 0.22], [0.15, 0.10, 0.34], [0.27, 0.13, 0.18],
+              [0.42, 0.09, 0.40], [0.54, 0.14, 0.26], [0.70, 0.11, 0.32], [0.83, 0.13, 0.20]
+            ];
+            for (const [bx, bw, bh] of bldgs) {
+              push2DQuad(verts, base + bx, horizonY - 0.02, base + bx + bw, horizonY + bh, colA, colB);
+            }
+          } else if (track.horizonType === "canyon") {
+            const mesas = [
+              [0.0, 0.28, 0.18], [0.32, 0.26, 0.26], [0.64, 0.30, 0.21]
+            ];
+            for (const [mx, mw, mh] of mesas) {
+              push2DQuad(verts, base + mx + 0.04, horizonY - 0.02, base + mx + mw - 0.04, horizonY + mh, colA, colB);
+              push2DTri(verts, base + mx, horizonY - 0.02, base + mx + 0.05, horizonY - 0.02, base + mx + 0.05, horizonY + mh, colA);
+              push2DTri(verts, base + mx + mw - 0.05, horizonY - 0.02, base + mx + mw, horizonY - 0.02, base + mx + mw - 0.05, horizonY + mh, colA);
+            }
+          } else {
+            // Peaks for alpine, coast hills, volcano cones
+            const peaks = track.horizonType === "coast"
+              ? [[0.0, 0.45, 0.12], [0.35, 0.50, 0.16], [0.72, 0.42, 0.11]]
+              : [[0.0, 0.38, 0.30], [0.26, 0.44, 0.42], [0.58, 0.40, 0.34], [0.82, 0.36, 0.26]];
+            for (const [px, pw, ph] of peaks) {
+              push2DTri(verts, base + px, horizonY - 0.02, base + px + pw, horizonY - 0.02, base + px + pw * 0.5, horizonY + ph, colA);
+              if (track.horizonType === "alpine") {
+                // Snow cap
+                push2DTri(verts, base + px + pw * 0.32, horizonY + ph * 0.64, base + px + pw * 0.68, horizonY + ph * 0.64, base + px + pw * 0.5, horizonY + ph, colB);
+              }
+            }
+          }
+        }
+
+        // Draw backdrop triangles
+        gl.bindBuffer(gl.ARRAY_BUFFER, dyn2DBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.DYNAMIC_DRAW);
+        const stride = 6 * 4;
+        gl.enableVertexAttribArray(loc2D.aPos);
+        gl.vertexAttribPointer(loc2D.aPos, 2, gl.FLOAT, false, stride, 0);
+        gl.enableVertexAttribArray(loc2D.aColor);
+        gl.vertexAttribPointer(loc2D.aColor, 4, gl.FLOAT, false, stride, 2 * 4);
+        gl.drawArrays(gl.TRIANGLES, 0, verts.length / 6);
+
+        disable2DAttribs();
+        gl.depthMask(true);
+        gl.enable(gl.DEPTH_TEST);
+        gl.disable(gl.BLEND);
+      }
+
+      // Radial Speed Lines at high speed / boost
+      function renderSpeedLines2D(speedRatio, boosting) {
+        if (speedRatio < 0.72 && !boosting) return;
+        disable3DAttribs();
+        gl.useProgram(prog2D);
+        gl.disable(gl.DEPTH_TEST);
+        gl.disable(gl.CULL_FACE);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+        const intensity = boosting ? 0.55 : (speedRatio - 0.72) * 1.4;
+        const count = boosting ? 18 : 10;
+        const lineVerts = [];
+        const timeSeed = Math.floor(performance.now() / 45);
+
+        for (let i = 0; i < count; i++) {
+          const ang = ((i * 2.39996 + timeSeed * 0.7) % (Math.PI * 2));
+          const r0 = 0.72 + ((i * 19 + timeSeed) % 10) * 0.02;
+          const r1 = 1.28;
+          const x0 = Math.cos(ang) * r0;
+          const y0 = Math.sin(ang) * r0;
+          const x1 = Math.cos(ang) * r1;
+          const y1 = Math.sin(ang) * r1;
+          const c = boosting ? [0.65, 0.90, 1.0] : [0.95, 0.98, 1.0];
+          lineVerts.push(x0, y0, c[0], c[1], c[2], 0.0);
+          lineVerts.push(x1, y1, c[0], c[1], c[2], intensity);
+        }
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, dyn2DBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(lineVerts), gl.DYNAMIC_DRAW);
+        const stride = 6 * 4;
+        gl.enableVertexAttribArray(loc2D.aPos);
+        gl.vertexAttribPointer(loc2D.aPos, 2, gl.FLOAT, false, stride, 0);
+        gl.enableVertexAttribArray(loc2D.aColor);
+        gl.vertexAttribPointer(loc2D.aColor, 4, gl.FLOAT, false, stride, 2 * 4);
+        gl.drawArrays(gl.LINES, 0, lineVerts.length / 6);
+
+        disable2DAttribs();
+        gl.disable(gl.BLEND);
+        gl.enable(gl.DEPTH_TEST);
+      }
+
+      // =====================================================
+      // Race & World State (with 3D Particles & Skid Marks)
       // =====================================================
       const LANES = [-4.3, 0, 4.3];
       const SOLO_CHECKPOINT_STEP = 700;
@@ -1390,13 +1834,16 @@
         state: "lobby", // "lobby" | "playing" | "finished"
         playerCount: 1,
         trackIndex: 0,
-        lobbyRow: 0,    // 0: players, 1: tracks
+        lobbyRow: 0,
         players: [],
         pads: [],
+        particles: [],  // { worldDist, x, y, vx, vy, vz, life, maxLife, size, type }
+        skids: [],      // { worldDist, x, life }
         padDistCursor: 220,
         raceElapsed: 0,
         finishCountdown: null,
         idleDist: 0,
+        idleHeading: 0,
         standingsEls: null
       };
 
@@ -1415,28 +1862,52 @@
           vx: 0,
           speed: 22,
           distance: 0,
+          heading: 0,
           score: 0,
           timeLeft: 45,
           stage: 1,
           nextCheckpoint: SOLO_CHECKPOINT_STEP,
           boost: 100,
           boosting: false,
+          braking: false,
           miniTurboTimer: 0,
           drifting: false,
           driftDir: 0,
           driftTime: 0,
           driftAngle: 0,
+          driftHop: 0,
+          gear: 1,
+          rpmRatio: 0.2,
           curve: 0,
           hill: 0,
           camMode: 0,
+          camX: startX,
+          camRoll: 0,
+          camFov: 60,
           shake: 0,
+          steerSmooth: 0,
           steerVisual: 0,
           rank: idx + 1,
           finished: false,
           finishTime: null,
           prevCamBtn: false,
+          smokeAccum: 0,
+          skidAccum: 0,
           hud: null
         };
+      }
+
+      function computeGearAndRpm(speed) {
+        const kmh = speed * 2.6;
+        const thresholds = [0, 62, 122, 185, 248, 360];
+        let gear = 1;
+        for (let g = 1; g <= 5; g++) {
+          if (kmh >= thresholds[g - 1]) gear = g;
+        }
+        const lo = thresholds[gear - 1];
+        const hi = thresholds[gear];
+        const rpm = Math.max(0.18, Math.min(1.0, (kmh - lo) / Math.max(1, hi - lo) * 0.78 + 0.22));
+        return { gear, rpm };
       }
 
       function formatRank(r) {
@@ -1447,7 +1918,7 @@
       }
 
       // =====================================================
-      // Lobby UI Builders
+      // Lobby & HUD Builders
       // =====================================================
       function initTrackButtons() {
         ui.trackSelector.innerHTML = "";
@@ -1531,9 +2002,6 @@
         renderLobbyUI();
       }
 
-      // =====================================================
-      // Dynamic HUD Builder for 1P / 2P / 3P / 4P
-      // =====================================================
       function buildHudDOM(count) {
         const track = getCurrentTrack();
         const bestForTrack = getBestForTrack(track.id);
@@ -1583,6 +2051,7 @@
                 </div>
               </div>
               <div class="speed-box">
+                <span class="gear-badge js-gear">G1</span>
                 <span class="speed-num js-speed">0</span>
                 <span class="speed-unit">KM/H</span>
               </div>
@@ -1599,6 +2068,7 @@
             driftLabel: vp.querySelector(".js-drift-label"),
             cam: vp.querySelector(".js-cam"),
             boost: vp.querySelector(".js-boost"),
+            gear: vp.querySelector(".js-gear"),
             speed: vp.querySelector(".js-speed")
           };
 
@@ -1625,6 +2095,8 @@
           world.players.push(createPlayer(i, world.playerCount));
         }
         world.pads = [];
+        world.particles = [];
+        world.skids = [];
         world.padDistCursor = 210;
         world.raceElapsed = 0;
         world.finishCountdown = null;
@@ -1693,13 +2165,12 @@
       }
 
       // =====================================================
-      // Multi-Gamepad + Keyboard Input System
+      // Multi-Gamepad + Keyboard Input (Preserves A=1, B=2, X=0, Y=3)
       // =====================================================
       const keys = new Set();
       let prevLobbyNavX = 0;
       let prevLobbyNavY = 0;
       let prevLobbyBumper = 0;
-      // 게임 진입·재시작 직후 눌려있던 A/Start 입력으로 로비가 스킵되지 않도록 차단
       let prevLobbyStart = true;
       let lobbyReadyAt = performance.now() + 420;
       let lastPadCount = -1;
@@ -1725,16 +2196,8 @@
             renderLobbyUI();
             return;
           }
-          if (k === "q") {
-            world.lobbyRow = 1;
-            setTrackIndex(world.trackIndex - 1);
-            return;
-          }
-          if (k === "e") {
-            world.lobbyRow = 1;
-            setTrackIndex(world.trackIndex + 1);
-            return;
-          }
+          if (k === "q") { world.lobbyRow = 1; setTrackIndex(world.trackIndex - 1); return; }
+          if (k === "e") { world.lobbyRow = 1; setTrackIndex(world.trackIndex + 1); return; }
           if (k === "arrowleft" || k === "a") {
             e.preventDefault();
             if (world.lobbyRow === 0) setPlayerCount(world.playerCount - 1);
@@ -1753,20 +2216,14 @@
             return;
           }
         } else {
-          if (k === "c" && !keys.has("c") && world.players[0]) {
-            togglePlayerCamera(world.players[0]);
-          }
-          if (k === "/" && !keys.has("/") && world.players[1]) {
-            togglePlayerCamera(world.players[1]);
-          }
+          if (k === "c" && !keys.has("c") && world.players[0]) togglePlayerCamera(world.players[0]);
+          if (k === "/" && !keys.has("/") && world.players[1]) togglePlayerCamera(world.players[1]);
         }
 
         keys.add(k);
       });
 
-      window.addEventListener("keyup", (e) => {
-        keys.delete(e.key.toLowerCase());
-      });
+      window.addEventListener("keyup", (e) => keys.delete(e.key.toLowerCase()));
 
       ui.countBtns.forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -1774,7 +2231,6 @@
           setPlayerCount(Number(btn.dataset.count));
         });
       });
-
       ui.startBtn.addEventListener("click", startRace);
 
       function getConnectedGamepads() {
@@ -1784,18 +2240,14 @@
           [];
         const list = [];
         for (let i = 0; i < raw.length; i++) {
-          if (raw[i] && raw[i].connected !== false) {
-            list.push(raw[i]);
-          }
+          if (raw[i] && raw[i].connected !== false) list.push(raw[i]);
         }
         return list.slice(0, 4);
       }
 
       function togglePlayerCamera(p) {
         p.camMode = (p.camMode + 1) % 2;
-        if (p.hud && p.hud.cam) {
-          p.hud.cam.textContent = p.camMode === 0 ? "3RD" : "HOOD";
-        }
+        if (p.hud && p.hud.cam) p.hud.cam.textContent = p.camMode === 0 ? "3RD" : "HOOD";
       }
 
       function readLobbyGamepad() {
@@ -1808,11 +2260,7 @@
           renderLobbyUI();
         }
 
-        let navX = 0;
-        let navY = 0;
-        let bumper = 0;
-        let startPressed = false;
-
+        let navX = 0, navY = 0, bumper = 0, startPressed = false;
         for (const gp of pads) {
           const ax0 = gp.axes[0] || 0;
           const ax1 = gp.axes[1] || 0;
@@ -1856,17 +2304,13 @@
       }
 
       function readPlayerControls(playerIndex, pads) {
-        let steer = 0;
-        let throttle = 0;
-        let brake = 0;
-        let driftBtn = false;
-        let boost = false;
-        let camPressed = false;
+        let steer = 0, throttle = 0, brake = 0;
+        let driftBtn = false, boost = false, camPressed = false;
 
         const gp = pads[playerIndex] || null;
         if (gp) {
           const ax0 = gp.axes[0] || 0;
-          if (Math.abs(ax0) > 0.14) steer = ax0;
+          if (Math.abs(ax0) > 0.12) steer = ax0;
           if (gp.buttons[14]?.pressed) steer = -1;
           if (gp.buttons[15]?.pressed) steer = 1;
 
@@ -1920,17 +2364,35 @@
       }
 
       // =====================================================
-      // Simulation Update
+      // Simulation Update (Natural Torque Curve, Drift Hop, Spring Cam, Particles)
       // =====================================================
+      function spawnParticle(worldDist, x, y, type) {
+        if (world.particles.length > 90) return;
+        world.particles.push({
+          worldDist,
+          x: x + (Math.random() - 0.5) * 0.4,
+          y: y + Math.random() * 0.15,
+          vx: (Math.random() - 0.5) * 2.2,
+          vy: 1.0 + Math.random() * 1.4,
+          life: type === "smoke" ? 0.42 : 0.34,
+          maxLife: type === "smoke" ? 0.42 : 0.34,
+          size: type === "smoke" ? 0.42 : 0.32,
+          type
+        });
+      }
+
       function update(dt) {
+        const track = getCurrentTrack();
+
         if (world.state !== "playing") {
-          world.idleDist += 22 * dt;
+          world.idleDist += 26 * dt;
+          const s = sampleCourse(world.idleDist, track);
+          world.idleHeading += s.curve * dt * 0.12;
           readLobbyGamepad();
-          audio.updateEngine(0, false, false, false);
+          audio.updateEngine(0.2, false, false, false);
           return;
         }
 
-        const track = getCurrentTrack();
         const pads = getConnectedGamepads();
         const isMulti = world.playerCount > 1;
         world.raceElapsed += dt;
@@ -1942,21 +2404,31 @@
           if (p.distance < tailDist) tailDist = p.distance;
         }
 
-        while (world.padDistCursor < leadDist + 175) {
+        while (world.padDistCursor < leadDist + 185) {
           const lane = LANES[Math.floor(Math.random() * LANES.length)];
-          world.pads.push({
-            x: lane,
-            worldDist: world.padDistCursor,
-            usedBy: new Set()
-          });
+          world.pads.push({ x: lane, worldDist: world.padDistCursor, usedBy: new Set() });
           world.padDistCursor += 185 + Math.random() * 140;
         }
-
         for (let i = world.pads.length - 1; i >= 0; i--) {
           if (world.pads[i].worldDist < tailDist - 30) world.pads.splice(i, 1);
         }
 
-        let maxSpeedRatio = 0;
+        // Update particles & skid marks
+        for (let i = world.particles.length - 1; i >= 0; i--) {
+          const pt = world.particles[i];
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.size += dt * 1.15;
+          pt.life -= dt;
+          if (pt.life <= 0) world.particles.splice(i, 1);
+        }
+        for (let i = world.skids.length - 1; i >= 0; i--) {
+          const sk = world.skids[i];
+          sk.life -= dt;
+          if (sk.life <= 0 || sk.worldDist < tailDist - 24) world.skids.splice(i, 1);
+        }
+
+        let maxRpm = 0.2;
         let anyBoosting = false;
         let anyDrifting = false;
 
@@ -1964,47 +2436,50 @@
           const p = world.players[i];
           const ctrl = readPlayerControls(i, pads);
 
-          if (ctrl.camPressed && !p.prevCamBtn) {
-            togglePlayerCamera(p);
-          }
+          if (ctrl.camPressed && !p.prevCamBtn) togglePlayerCamera(p);
           p.prevCamBtn = ctrl.camPressed;
 
           const course = sampleCourse(p.distance, track);
-          p.curve += (course.curve - p.curve) * Math.min(1, dt * 3.4);
-          p.hill += (course.hill - p.hill) * Math.min(1, dt * 2.4);
+          p.curve += (course.curve - p.curve) * Math.min(1, dt * 4.0);
+          p.hill += (course.hill - p.hill) * Math.min(1, dt * 3.0);
+
+          // Smooth steering input curve for weighted feel
+          p.steerSmooth += (ctrl.steer - p.steerSmooth) * Math.min(1, dt * 12);
 
           if (p.finished) {
             p.speed += (38 - p.speed) * Math.min(1, dt * 3);
             p.distance += p.speed * dt;
+            p.heading += p.curve * (p.speed / 90) * dt * 0.35;
             p.boosting = false;
             p.drifting = false;
+            p.braking = false;
             continue;
           }
 
-          // Drift State Machine
-          if (p.miniTurboTimer > 0) {
-            p.miniTurboTimer = Math.max(0, p.miniTurboTimer - dt);
-          }
+          // Drift State Machine with initial hop & counter-steer line control
+          if (p.miniTurboTimer > 0) p.miniTurboTimer = Math.max(0, p.miniTurboTimer - dt);
+          if (p.driftHop > 0) p.driftHop = Math.max(0, p.driftHop - dt * 4.5);
 
-          const wantsDrift = ctrl.driftBtn && p.speed > 36;
+          const wantsDrift = ctrl.driftBtn && p.speed > 34;
           if (!p.drifting) {
-            if (wantsDrift && Math.abs(ctrl.steer) > 0.25) {
+            if (wantsDrift && Math.abs(ctrl.steer) > 0.22) {
               p.drifting = true;
               p.driftDir = ctrl.steer < 0 ? -1 : 1;
               p.driftTime = 0;
+              p.driftHop = 1.0; // subtle arcade hop into drift
             }
           } else {
-            if (!wantsDrift || p.speed < 28) {
-              if (p.driftTime >= 1.2) {
-                p.miniTurboTimer = 0.9;
-                p.boost = Math.min(100, p.boost + 28);
-                p.speed += 24;
+            if (!wantsDrift || p.speed < 26) {
+              if (p.driftTime >= 1.15) {
+                p.miniTurboTimer = 0.95;
+                p.boost = Math.min(100, p.boost + 30);
+                p.speed += 25;
                 p.score += 300;
                 audio.driftBoost(true);
-              } else if (p.driftTime >= 0.5) {
-                p.miniTurboTimer = 0.55;
-                p.boost = Math.min(100, p.boost + 14);
-                p.speed += 15;
+              } else if (p.driftTime >= 0.45) {
+                p.miniTurboTimer = 0.58;
+                p.boost = Math.min(100, p.boost + 15);
+                p.speed += 16;
                 p.score += 140;
                 audio.driftBoost(false);
               }
@@ -2013,90 +2488,132 @@
               p.driftTime = 0;
             } else {
               p.driftTime += dt;
-              p.boost = Math.min(100, p.boost + 12 * dt);
+              p.boost = Math.min(100, p.boost + 13 * dt);
               p.score += 45 * dt;
               anyDrifting = true;
+
+              // Emit tire smoke & road skid marks while drifting
+              p.smokeAccum += dt;
+              if (p.smokeAccum >= 0.045) {
+                p.smokeAccum = 0;
+                spawnParticle(p.distance - 1.4, p.x - 0.9, 0.18, "smoke");
+                spawnParticle(p.distance - 1.4, p.x + 0.9, 0.18, "smoke");
+              }
+              p.skidAccum += dt;
+              if (p.skidAccum >= 0.032 && world.skids.length < 110) {
+                p.skidAccum = 0;
+                world.skids.push({ worldDist: p.distance - 1.2, x: p.x - 0.95, life: 2.2 });
+                world.skids.push({ worldDist: p.distance - 1.2, x: p.x + 0.95, life: 2.2 });
+              }
             }
           }
 
+          // Drift chassis yaw (counter-steering adjusts slip angle naturally)
           const targetDriftAngle = p.drifting
-            ? p.driftDir * (0.42 + Math.min(0.18, p.driftTime * 0.1))
+            ? p.driftDir * (0.38 + Math.min(0.18, p.driftTime * 0.1)) + p.steerSmooth * 0.12
             : 0;
-          p.driftAngle += (targetDriftAngle - p.driftAngle) * Math.min(1, dt * 9);
+          p.driftAngle += (targetDriftAngle - p.driftAngle) * Math.min(1, dt * 8.5);
 
-          // Speed & Boost
+          // Speed, Torque Curve & 5-Gear Dynamics
           const manualBoost = ctrl.boost && p.boost > 2 && p.speed > 20;
           const isTurbo = manualBoost || p.miniTurboTimer > 0;
           p.boosting = isTurbo;
+          p.braking = ctrl.brake > 0.15 || p.drifting;
           if (isTurbo) anyBoosting = true;
 
-          if (manualBoost) {
-            p.boost = Math.max(0, p.boost - 34 * dt);
-          } else if (!p.drifting) {
-            p.boost = Math.min(100, p.boost + 6.5 * dt);
-          }
+          if (manualBoost) p.boost = Math.max(0, p.boost - 34 * dt);
+          else if (!p.drifting) p.boost = Math.min(100, p.boost + 6.5 * dt);
 
           const catchupBonus =
             isMulti && leadDist - p.distance > 40
               ? Math.min(10, (leadDist - p.distance) * 0.04)
               : 0;
 
-          const baseMax = isMulti ? 96 + catchupBonus : 94 + (p.stage - 1) * 5;
+          const baseMax = isMulti ? 98 + catchupBonus : 95 + (p.stage - 1) * 4.5;
           const maxSpeed = baseMax + (isTurbo ? 34 : 0);
-          const accelRate = isTurbo ? 82 : 42;
+
+          // Non-linear arcade torque: strong low-end punch, smooth high-end top speed
+          const speedNorm = Math.min(1, p.speed / Math.max(1, baseMax));
+          const torqueCurve = 1.45 - 0.65 * speedNorm;
+          const accelRate = (isTurbo ? 84 : 42) * torqueCurve;
 
           if (ctrl.throttle > 0 || p.miniTurboTimer > 0) {
             const effThrottle = p.miniTurboTimer > 0 ? 1 : ctrl.throttle;
             p.speed += accelRate * effThrottle * dt;
           } else {
-            p.speed -= 18 * dt;
+            // Natural engine braking + aero drag
+            p.speed -= (14 + speedNorm * 14) * dt;
           }
 
           if (ctrl.brake > 0 && !p.drifting) {
-            p.speed -= 75 * ctrl.brake * dt;
+            p.speed -= 78 * ctrl.brake * dt;
           } else if (p.drifting) {
-            p.speed -= 7 * dt;
+            p.speed -= 6.5 * dt;
           }
 
-          if (Math.abs(p.x) > ROAD_HALF - 0.85 && p.speed > 45) {
-            p.speed -= 52 * dt;
-            p.shake = Math.max(p.shake, 0.14);
+          // Gentle hill gravity influence
+          p.speed -= p.hill * 5.0 * dt;
+
+          // Off-road drag + dust particles
+          const offRoad = Math.abs(p.x) > ROAD_HALF - 0.85;
+          if (offRoad && p.speed > 42) {
+            p.speed -= 50 * dt;
+            p.shake = Math.max(p.shake, 0.16);
+            p.smokeAccum += dt;
+            if (p.smokeAccum >= 0.055) {
+              p.smokeAccum = 0;
+              spawnParticle(p.distance - 1.2, p.x - 0.85, 0.15, "dust");
+              spawnParticle(p.distance - 1.2, p.x + 0.85, 0.15, "dust");
+            }
           }
 
           p.speed = Math.max(0, Math.min(maxSpeed, p.speed));
-          maxSpeedRatio = Math.max(maxSpeedRatio, Math.min(1, p.speed / 120));
+          const gr = computeGearAndRpm(p.speed);
+          p.gear = gr.gear;
+          p.rpmRatio = gr.rpm;
+          maxRpm = Math.max(maxRpm, gr.rpm);
 
-          // Steering + Track Grip & Curve Centrifugal Pull
-          const speedFactor = Math.min(1, p.speed / 45);
-          let curveStrength = 4.6;
+          // Lateral Steering + Centrifugal Force + Track Grip
+          const speedFactor = Math.min(1, Math.pow(p.speed / 42, 0.85));
+          let curveStrength = 4.65;
           if (p.drifting) {
             const matchingTurn = (p.curve < 0 && p.driftDir < 0) || (p.curve > 0 && p.driftDir > 0);
-            curveStrength = matchingTurn ? 1.55 : 5.4;
+            curveStrength = matchingTurn ? 1.55 : 5.3;
           }
           const curvePull = -p.curve * Math.pow(p.speed / 95, 1.35) * curveStrength;
 
-          let steerInput = ctrl.steer;
-          let steerSpeed = 13.8 * speedFactor;
+          let steerInput = p.steerSmooth;
+          let steerSpeed = 14.0 * speedFactor;
           if (p.drifting) {
-            steerInput = p.driftDir * 0.68 + ctrl.steer * 0.62;
-            steerSpeed = 16.5 * speedFactor;
+            // Counter-steer widens line, matching-steer tightens apex
+            steerInput = p.driftDir * 0.64 + p.steerSmooth * 0.68;
+            steerSpeed = 16.8 * speedFactor;
           }
 
           const targetVx = steerInput * steerSpeed + curvePull;
-          const lateralLerp = (p.drifting ? 7.8 : 11.0) * track.grip;
-          p.vx += (targetVx - p.vx) * Math.min(1, dt * lateralLerp);
+          const gripRate = (p.drifting ? 6.8 : 9.8) * track.grip;
+          p.vx += (targetVx - p.vx) * Math.min(1, dt * gripRate);
           p.x += p.vx * dt;
-          p.x = Math.max(-ROAD_HALF - 1.25, Math.min(ROAD_HALF + 1.25, p.x));
-          p.steerVisual += (ctrl.steer - p.steerVisual) * Math.min(1, dt * 10);
+          p.x = Math.max(-ROAD_HALF - 1.35, Math.min(ROAD_HALF + 1.35, p.x));
+          p.steerVisual += (p.steerSmooth - p.steerVisual) * Math.min(1, dt * 11);
+
+          // Spring-follow Camera, Corner Banking & Dynamic FOV
+          const camFollowRate = p.drifting ? 5.2 : 7.5;
+          p.camX += (p.x - p.camX) * Math.min(1, dt * camFollowRate);
+          const targetRoll = (p.curve * 0.016 + p.steerVisual * 0.035 + p.driftAngle * 0.09) * speedFactor;
+          p.camRoll += (targetRoll - p.camRoll) * Math.min(1, dt * 6.0);
+          const targetFov = 58 + Math.min(1, p.speed / 125) * 14 + (isTurbo ? 8 : 0);
+          p.camFov += (targetFov - p.camFov) * Math.min(1, dt * 5.5);
 
           const dz = p.speed * dt;
           p.distance += dz;
+          p.heading += p.curve * (p.speed / 90) * dt * 0.35;
           p.score += dz * (isTurbo ? 2.4 : 1.2);
 
           // Boost pads
           for (const pad of world.pads) {
             if (pad.usedBy.has(p.id)) continue;
-            if (Math.abs(pad.worldDist - p.distance) < 3.2 && Math.abs(pad.x - p.x) < 1.9) {
+            if (Math.abs(pad.worldDist - p.distance) < 3.4 && Math.abs(pad.x - p.x) < 2.0) {
               pad.usedBy.add(p.id);
               p.boost = Math.min(100, p.boost + 32);
               p.speed = Math.min(maxSpeed + 18, p.speed + 24);
@@ -2105,9 +2622,7 @@
             }
           }
 
-          if (p.shake > 0) {
-            p.shake = Math.max(0, p.shake - dt * 2.2);
-          }
+          if (p.shake > 0) p.shake = Math.max(0, p.shake - dt * 2.4);
 
           if (!isMulti) {
             p.timeLeft -= dt;
@@ -2130,15 +2645,12 @@
               p.finished = true;
               p.finishTime = world.raceElapsed;
               audio.checkpoint();
-              if (world.finishCountdown === null) {
-                world.finishCountdown = 10.0;
-              }
+              if (world.finishCountdown === null) world.finishCountdown = 10.0;
             }
           }
         }
 
         if (isMulti) {
-          // Keep multiplayer cars cleanly separated without crashing
           for (let i = 0; i < world.players.length; i++) {
             for (let j = i + 1; j < world.players.length; j++) {
               const a = world.players[i];
@@ -2160,9 +2672,7 @@
             if (b.finished) return 1;
             return b.distance - a.distance;
           });
-          ranked.forEach((p, idx) => {
-            p.rank = idx + 1;
-          });
+          ranked.forEach((p, idx) => { p.rank = idx + 1; });
 
           if (world.players.every((p) => p.finished)) {
             finishRace();
@@ -2177,7 +2687,7 @@
           }
         }
 
-        audio.updateEngine(maxSpeedRatio, anyBoosting, anyDrifting, true);
+        audio.updateEngine(maxRpm, anyBoosting, anyDrifting, true);
         updateHUDs();
       }
 
@@ -2186,11 +2696,12 @@
         for (const p of world.players) {
           if (!p.hud) continue;
           p.hud.speed.textContent = String(Math.round(p.speed * 2.6));
+          p.hud.gear.textContent = `G${p.gear}`;
           p.hud.boost.style.width = `${p.boost}%`;
           p.hud.boost.classList.toggle("active", p.boosting);
 
           if (p.drifting) {
-            if (p.driftTime >= 1.2) {
+            if (p.driftTime >= 1.15) {
               p.hud.driftLabel.textContent = "DRIFT MAX";
               p.hud.driftLabel.className = "drift-tag super";
             } else {
@@ -2234,7 +2745,7 @@
       }
 
       // =====================================================
-      // WebGL Split-Screen Rendering
+      // WebGL Split-Screen Rendering Pipeline
       // =====================================================
       function resize() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -2251,9 +2762,7 @@
         const halfW = Math.floor(W / 2);
         const halfH = Math.floor(H / 2);
 
-        if (count === 1) {
-          return [{ x: 0, y: 0, w: W, h: H }];
-        }
+        if (count === 1) return [{ x: 0, y: 0, w: W, h: H }];
         if (count === 2) {
           return [
             { x: 0, y: halfH, w: W, h: H - halfH },
@@ -2265,144 +2774,226 @@
           { x: halfW, y: halfH, w: W - halfW, h: H - halfH },
           { x: 0, y: 0, w: halfW, h: halfH }
         ];
-        if (count === 4) {
-          vps.push({ x: halfW, y: 0, w: W - halfW, h: halfH });
-        }
+        if (count === 4) vps.push({ x: halfW, y: 0, w: W - halfW, h: halfH });
         return vps;
       }
 
       function renderPlayerViewport(p, vp, trackIdx) {
         const track = TRACKS[trackIdx];
-        const trackMesh = meshes.tracks[trackIdx];
         const archMesh = meshes.arches[trackIdx];
         const propMesh = meshes.props[track.propType] || meshes.props.city;
 
         gl.viewport(vp.x, vp.y, vp.w, vp.h);
         gl.scissor(vp.x, vp.y, vp.w, vp.h);
+        gl.clear(gl.DEPTH_BUFFER_BIT);
 
-        const fog = track.fog;
-        gl.clearColor(fog[0], fog[1], fog[2], 1.0);
-        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        // Compute true 3D spline road ahead of this player
+        computeSpline(p.distance, track);
+
+        const speedRatio = Math.min(1, p.speed / 125);
+        // 1) Parallax Sky, Sun & Distant Horizon
+        renderBackdrop2D(track, p.heading, p.hill, speedRatio, p.boosting);
+
+        // 2) Switch to 3D Lit Pipeline
+        gl.useProgram(prog3D);
+        gl.enable(gl.DEPTH_TEST);
+        gl.enable(gl.CULL_FACE);
 
         const aspect = vp.w / Math.max(1, vp.h);
-        const speedRatio = Math.min(1, p.speed / 125);
-        const fovDeg = 58 + speedRatio * 14 + (p.boosting ? 7 : 0);
-        const proj = mat4Perspective((fovDeg * Math.PI) / 180, aspect, 0.5, 220);
+        const proj = mat4Perspective((p.camFov * Math.PI) / 180, aspect, 0.5, 225);
 
-        const shakeX = (Math.random() - 0.5) * p.shake * 0.55;
+        const shakeX = (Math.random() - 0.5) * p.shake * 0.5;
         const shakeY = (Math.random() - 0.5) * p.shake * 0.35;
+        const bounce = Math.sin(p.distance * 0.55) * 0.018 * speedRatio;
+        const aheadTarget = evalSplineAtRelDist(26);
 
         let eye, target;
         if (p.camMode === 0) {
-          eye = [p.x * 0.72 + shakeX - p.driftAngle * 1.4, 3.05 + shakeY, 6.8];
-          target = [p.x * 0.88 + p.driftAngle * 1.5, 1.15, -24];
+          eye = [p.camX * 0.78 + shakeX - p.driftAngle * 1.15, 2.95 + shakeY + bounce, 6.7];
+          target = [p.x * 0.65 + aheadTarget.cx * 0.38, 1.15 + aheadTarget.cy * 0.35, -26];
         } else {
-          eye = [p.x + shakeX * 0.5, 1.35 + shakeY * 0.4, -0.5];
-          target = [p.x + p.steerVisual * 1.2 + p.driftAngle * 4.5, 1.1, -34];
+          eye = [p.x + shakeX * 0.4, 1.32 + shakeY * 0.3 + bounce, -0.45];
+          target = [p.x + aheadTarget.cx * 0.65 + p.driftAngle * 4.0, 1.15 + aheadTarget.cy * 0.5, -34];
         }
 
-        const view = mat4LookAt(eye, target, [0, 1, 0]);
+        // Camera roll banking in corners
+        const upVec = [Math.sin(p.camRoll), Math.cos(p.camRoll), 0];
+        const view = mat4LookAt(eye, target, upVec);
 
-        gl.uniformMatrix4fv(loc.uProj, false, proj);
-        gl.uniformMatrix4fv(loc.uView, false, view);
-        gl.uniform1f(loc.uCurve, p.curve);
-        gl.uniform1f(loc.uHill, p.hill);
-        gl.uniform3f(loc.uFogColor, fog[0], fog[1], fog[2]);
+        gl.uniformMatrix4fv(loc3D.uProj, false, proj);
+        gl.uniformMatrix4fv(loc3D.uView, false, view);
+        gl.uniform3f(loc3D.uFogColor, track.fog[0], track.fog[1], track.fog[2]);
 
-        // 1. Track Strip
-        const trackOffset = p.distance % (SEG_LEN * 2);
-        drawMesh(trackMesh, mat4Transform(0, 0, trackOffset));
+        // 3) Draw True Spline Track
+        const trackCount = buildDynamicTrackGeometry(p.distance, track);
+        gl.bindBuffer(gl.ARRAY_BUFFER, dynTrackBuf);
+        const stride = 9 * 4;
+        gl.enableVertexAttribArray(loc3D.aPos);
+        gl.vertexAttribPointer(loc3D.aPos, 3, gl.FLOAT, false, stride, 0);
+        gl.enableVertexAttribArray(loc3D.aNormal);
+        gl.vertexAttribPointer(loc3D.aNormal, 3, gl.FLOAT, false, stride, 3 * 4);
+        gl.enableVertexAttribArray(loc3D.aColor);
+        gl.vertexAttribPointer(loc3D.aColor, 3, gl.FLOAT, false, stride, 6 * 4);
+        gl.uniformMatrix4fv(loc3D.uModel, false, MAT4_IDENTITY);
+        gl.uniform1f(loc3D.uSpecular, 0.04);
+        gl.uniform1f(loc3D.uAlpha, 1.0);
+        gl.uniform1f(loc3D.uFogDensity, 1.0);
+        gl.drawArrays(gl.TRIANGLES, 0, trackCount);
 
-        // 2. Roadside Themed 3D Props & Sharp-Curve Chevron Signs
+        // 4) Roadside Props & Sharp-Curve Chevrons placed along true spline
         const propSpacing = 16;
-        const propOffset = p.distance % propSpacing;
-        for (let i = 0; i < 12; i++) {
-          const z = -i * propSpacing + propOffset;
-          if (z > 10) continue;
-          const worldZDist = p.distance - z;
-          const segAtZ = sampleCourse(worldZDist, track).seg;
+        const firstPropDist = Math.floor(p.distance / propSpacing) * propSpacing;
+        for (let i = 0; i < 13; i++) {
+          const wd = firstPropDist + i * propSpacing;
+          const relDist = wd - p.distance;
+          if (relDist < -6 || relDist > 195) continue;
 
-          const sideOffset = track.propType === "rock" ? 3.2 : 2.3;
-          if (segAtZ.sharp) {
-            const outsideX = segAtZ.dir < 0 ? (ROAD_HALF + 2.1) : (-ROAD_HALF - 2.1);
-            const insideX = segAtZ.dir < 0 ? (-ROAD_HALF - sideOffset) : (ROAD_HALF + sideOffset);
-            drawMesh(meshes.chevron, mat4Transform(outsideX, 0, z));
-            drawMesh(propMesh, mat4Transform(insideX, 0, z));
+          const sp = evalSplineAtRelDist(relDist);
+          const segAt = sampleCourse(wd, track).seg;
+          const sideOffset = track.propType === "rock" ? 3.5 : track.propType === "city" ? 3.2 : 2.6;
+
+          if (segAt.sharp) {
+            const outX = segAt.dir < 0 ? (ROAD_HALF + 2.2) : (-ROAD_HALF - 2.2);
+            const inX = segAt.dir < 0 ? (-ROAD_HALF - sideOffset) : (ROAD_HALF + sideOffset);
+            drawMesh3D(meshes.chevron, mat4Transform(sp.cx + outX, sp.cy, -relDist, -sp.yaw), 0.12);
+            drawMesh3D(propMesh, mat4Transform(sp.cx + inX, sp.cy, -relDist, -sp.yaw), 0.05);
           } else {
             if (track.propType === "palm") {
-              drawMesh(propMesh, mat4Transform(ROAD_HALF + 2.6, 0, z));
-              drawMesh(meshes.props.city, mat4Transform(-ROAD_HALF - 2.0, 0, z));
+              drawMesh3D(propMesh, mat4Transform(sp.cx + ROAD_HALF + 2.8, sp.cy, -relDist, -sp.yaw), 0.05);
             } else {
-              drawMesh(propMesh, mat4Transform(-ROAD_HALF - sideOffset, 0, z));
-              drawMesh(propMesh, mat4Transform(ROAD_HALF + sideOffset, 0, z));
+              drawMesh3D(propMesh, mat4Transform(sp.cx - ROAD_HALF - sideOffset, sp.cy, -relDist, -sp.yaw), 0.05);
+              drawMesh3D(propMesh, mat4Transform(sp.cx + ROAD_HALF + sideOffset, sp.cy, -relDist, -sp.yaw), 0.05);
             }
           }
         }
 
-        // 3. Checkpoints / Finish Line Arch, Boost Pads & Other Players
+        // 5) Skid Marks & Ground Shadows (alpha blended)
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        gl.depthMask(false);
+
+        for (const sk of world.skids) {
+          const relDist = sk.worldDist - p.distance;
+          if (relDist < -6 || relDist > 130) continue;
+          const sp = evalSplineAtRelDist(relDist);
+          drawMesh3D(meshes.skidMark, mat4Transform(sp.cx + sk.x, sp.cy, -relDist, -sp.yaw), 0, Math.min(0.42, sk.life * 0.25));
+        }
+
+        gl.depthMask(true);
+        gl.disable(gl.BLEND);
+
+        // 6) Checkpoints, Boost Pads & Other Players
         if (world.state === "playing") {
           if (world.playerCount === 1) {
-            const distToArch = p.nextCheckpoint - p.distance;
-            if (distToArch > -10 && distToArch < 185) {
-              drawMesh(archMesh, mat4Transform(0, 0, -distToArch));
+            const relArch = p.nextCheckpoint - p.distance;
+            if (relArch > -8 && relArch < 195) {
+              const sp = evalSplineAtRelDist(relArch);
+              drawMesh3D(archMesh, mat4Transform(sp.cx, sp.cy, -relArch, -sp.yaw), 0.25);
             }
           } else {
             for (const gateDist of [1000, 2000]) {
-              const dGate = gateDist - p.distance;
-              if (dGate > -10 && dGate < 185) {
-                drawMesh(archMesh, mat4Transform(0, 0, -dGate));
+              const relGate = gateDist - p.distance;
+              if (relGate > -8 && relGate < 195) {
+                const sp = evalSplineAtRelDist(relGate);
+                drawMesh3D(archMesh, mat4Transform(sp.cx, sp.cy, -relGate, -sp.yaw), 0.25);
               }
             }
-            const dFinish = MULTI_FINISH_DIST - p.distance;
-            if (dFinish > -10 && dFinish < 185) {
-              drawMesh(meshes.finishArch, mat4Transform(0, 0, -dFinish));
+            const relFinish = MULTI_FINISH_DIST - p.distance;
+            if (relFinish > -8 && relFinish < 195) {
+              const sp = evalSplineAtRelDist(relFinish);
+              drawMesh3D(meshes.finishArch, mat4Transform(sp.cx, sp.cy, -relFinish, -sp.yaw), 0.35);
             }
           }
 
           for (const pad of world.pads) {
-            const relZ = -(pad.worldDist - p.distance);
-            if (relZ < -185 || relZ > 16) continue;
-            drawMesh(meshes.boostPad, mat4Transform(pad.x, 0, relZ));
+            const relDist = pad.worldDist - p.distance;
+            if (relDist < -10 || relDist > 195) continue;
+            const sp = evalSplineAtRelDist(relDist);
+            drawMesh3D(meshes.boostPad, mat4Transform(sp.cx + pad.x, sp.cy, -relDist, -sp.yaw), 0.2);
           }
 
           for (const other of world.players) {
             if (other.id === p.id) continue;
-            const relZ = -(other.distance - p.distance);
-            if (relZ < -185 || relZ > 14) continue;
-            const oYaw = -other.steerVisual * 0.14 - other.driftAngle;
-            const oRoll = -other.steerVisual * 0.08 - other.driftAngle * 0.18;
-            drawMesh(meshes.playerCars[other.id], mat4Transform(other.x, 0, relZ, oYaw, oRoll));
+            const relDist = other.distance - p.distance;
+            if (relDist < -12 || relDist > 190) continue;
+            const sp = evalSplineAtRelDist(relDist);
+            const oYaw = -sp.yaw - other.steerVisual * 0.14 - other.driftAngle;
+            const oRoll = -other.steerVisual * 0.08 - other.driftAngle * 0.16;
+            const hopY = Math.sin(other.driftHop * Math.PI) * 0.18;
+
+            gl.enable(gl.BLEND);
+            gl.depthMask(false);
+            drawMesh3D(meshes.shadow, mat4Transform(sp.cx + other.x, sp.cy, -relDist, oYaw), 0, 0.52);
+            gl.depthMask(true);
+            gl.disable(gl.BLEND);
+
+            drawMesh3D(meshes.playerCars[other.id], mat4Transform(sp.cx + other.x, sp.cy + hopY, -relDist, oYaw, oRoll), 0.35);
+            if (other.braking) {
+              drawMesh3D(meshes.brakeGlow, mat4Transform(sp.cx + other.x, sp.cy + hopY, -relDist, oYaw, oRoll), 0.6);
+            }
             if (other.boosting) {
-              drawMesh(meshes.flame, mat4Transform(other.x, 0, relZ, oYaw, oRoll));
+              drawMesh3D(meshes.flame, mat4Transform(sp.cx + other.x, sp.cy + hopY, -relDist, oYaw, oRoll), 0.4);
             }
             if (other.drifting) {
-              const sparkMesh = other.driftTime >= 1.2 ? meshes.sparkBlue : meshes.sparkOrange;
-              drawMesh(sparkMesh, mat4Transform(other.x, 0, relZ, oYaw, oRoll));
+              const sparkMesh = other.driftTime >= 1.15 ? meshes.sparkBlue : meshes.sparkOrange;
+              drawMesh3D(sparkMesh, mat4Transform(sp.cx + other.x, sp.cy, -relDist, oYaw, oRoll), 0.4);
             }
           }
         }
 
-        // 4. Own Player Car (in 3rd person)
+        // 7) Own Player Car + Ground Shadow + Brake Glow + Boost Flame + Sparks
         if (p.camMode === 0) {
           const yaw = -p.steerVisual * 0.14 - p.driftAngle;
-          const roll = -p.steerVisual * 0.08 - p.driftAngle * 0.2;
-          drawMesh(meshes.playerCars[p.id], mat4Transform(p.x, 0, 0, yaw, roll));
+          const roll = -p.steerVisual * 0.07 - p.driftAngle * 0.18;
+          const hopY = Math.sin(p.driftHop * Math.PI) * 0.18;
+
+          gl.enable(gl.BLEND);
+          gl.depthMask(false);
+          drawMesh3D(meshes.shadow, mat4Transform(p.x, 0, 0, yaw), 0, 0.55);
+          gl.depthMask(true);
+          gl.disable(gl.BLEND);
+
+          drawMesh3D(meshes.playerCars[p.id], mat4Transform(p.x, hopY, 0, yaw, roll), 0.38);
+
+          if (p.braking) {
+            drawMesh3D(meshes.brakeGlow, mat4Transform(p.x, hopY, 0, yaw, roll), 0.65);
+          }
           if (p.boosting) {
-            const flicker = 0.8 + Math.random() * 0.45;
-            drawMesh(meshes.flame, mat4Transform(p.x, 0, 0, yaw, roll, 1, 1, flicker));
+            const flicker = 0.82 + Math.random() * 0.45;
+            drawMesh3D(meshes.flame, mat4Transform(p.x, hopY, 0, yaw, roll, 1, 1, flicker), 0.4);
           }
           if (p.drifting) {
-            const sparkMesh = p.driftTime >= 1.2 ? meshes.sparkBlue : meshes.sparkOrange;
-            const sf = 0.75 + Math.random() * 0.55;
-            drawMesh(sparkMesh, mat4Transform(p.x, 0, 0, yaw, roll, sf, sf, sf));
+            const sparkMesh = p.driftTime >= 1.15 ? meshes.sparkBlue : meshes.sparkOrange;
+            const sf = 0.78 + Math.random() * 0.52;
+            drawMesh3D(sparkMesh, mat4Transform(p.x, 0, 0, yaw, roll, sf, sf, sf), 0.45);
           }
+        }
+
+        // 8) 3D Drift Smoke & Off-road Dust Particles
+        if (world.particles.length) {
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+          gl.depthMask(false);
+          for (const pt of world.particles) {
+            const relDist = pt.worldDist - p.distance;
+            if (relDist < -4 || relDist > 120) continue;
+            const sp = evalSplineAtRelDist(relDist);
+            const alpha = Math.max(0, (pt.life / pt.maxLife) * 0.52);
+            const mesh = pt.type === "smoke" ? meshes.smokeCube : meshes.dustCube;
+            drawMesh3D(mesh, mat4Transform(sp.cx + pt.x, sp.cy + pt.y, -relDist, 0, 0, pt.size, pt.size, pt.size), 0, alpha);
+          }
+          gl.depthMask(true);
+          gl.disable(gl.BLEND);
+        }
+
+        // 9) High-Speed / Boost Radial Speed Lines
+        if (world.state === "playing") {
+          renderSpeedLines2D(speedRatio, p.boosting);
         }
       }
 
       function render() {
         resize();
-        gl.enable(gl.DEPTH_TEST);
-        gl.enable(gl.CULL_FACE);
         gl.enable(gl.SCISSOR_TEST);
 
         const W = canvas.width;
@@ -2412,21 +3003,13 @@
         if (world.state !== "playing" || !world.players.length) {
           const sample = sampleCourse(world.idleDist, track);
           const dummy = {
-            id: 0,
-            x: 0,
-            speed: 22,
-            distance: world.idleDist,
-            stage: 1,
-            nextCheckpoint: 99999,
-            boosting: false,
-            drifting: false,
-            driftTime: 0,
-            driftAngle: 0,
-            curve: sample.curve * 0.35,
-            hill: sample.hill * 0.4,
-            camMode: 0,
-            shake: 0,
-            steerVisual: 0
+            id: 0, x: 0, camX: 0, camRoll: 0, camFov: 60,
+            speed: 26, distance: world.idleDist, heading: world.idleHeading,
+            stage: 1, nextCheckpoint: 99999,
+            boosting: false, braking: false,
+            drifting: false, driftTime: 0, driftAngle: 0, driftHop: 0,
+            curve: sample.curve * 0.35, hill: sample.hill * 0.4,
+            camMode: 0, shake: 0, steerVisual: 0
           };
           renderPlayerViewport(dummy, { x: 0, y: 0, w: W, h: H }, world.trackIndex);
           return;
