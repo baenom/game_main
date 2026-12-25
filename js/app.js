@@ -704,12 +704,6 @@
       updateVisualizer(gp);
     },
 
-    onExitGame: () => {
-      if (state.mode === "playing" || state.mode === "ingame-menu") {
-        exitGameToHome();
-      }
-    },
-
     onSystemMenu: () => {
       if (state.mode === "playing" || state.mode === "ingame-menu") {
         toggleInGameOverlay();

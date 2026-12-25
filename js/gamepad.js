@@ -49,7 +49,6 @@ class InputController {
     // 패드 인덱스별 이전 버튼 상태 관리
     this.prevButtonsByPad = new Map();
     this.prevComboByPad = new Map();
-    this.prevExitComboByPad = new Map();
 
     this.dirHold = {
       left: { held: false, nextAt: 0 },
@@ -163,7 +162,6 @@ class InputController {
     window.addEventListener("gamepaddisconnected", (e) => {
       this.prevButtonsByPad.delete(e.gamepad.index);
       this.prevComboByPad.delete(e.gamepad.index);
-      this.prevExitComboByPad.delete(e.gamepad.index);
       if (this.activeGamepadIndex === e.gamepad.index) {
         this.activeGamepadIndex = null;
       }
@@ -282,8 +280,7 @@ class InputController {
     // 실시간 입력 테스터 전달
     this.callbacks.onRawState?.(activePad);
 
-    // 1) 모든 연결 패드에서 게임 즉시 나가기(Start + RB/R1) 및 시스템 메뉴(Select + Start / Home) 감시
-    let triggeredExit = false;
+    // 1) 모든 연결 패드에서 시스템 메뉴(Start + RB/R1, Select + Start, Home/Guide) 감시
     let triggeredMenu = false;
     for (const gp of pads) {
       const selectHeld = this._isPressed(gp, 8);
@@ -291,25 +288,12 @@ class InputController {
       const rbHeld = this._isPressed(gp, 5);
       const guideHeld = this._isPressed(gp, 16);
 
-      const exitComboHeld = startHeld && rbHeld;
-      const prevExitCombo = this.prevExitComboByPad.get(gp.index) || false;
-      if (exitComboHeld && !prevExitCombo) {
-        triggeredExit = true;
-      }
-      this.prevExitComboByPad.set(gp.index, exitComboHeld);
-
-      const comboHeld = (selectHeld && startHeld) || guideHeld;
+      const comboHeld = (startHeld && rbHeld) || (selectHeld && startHeld) || guideHeld;
       const prevCombo = this.prevComboByPad.get(gp.index) || false;
       if (comboHeld && !prevCombo) {
         triggeredMenu = true;
       }
       this.prevComboByPad.set(gp.index, comboHeld);
-    }
-
-    if (triggeredExit) {
-      this.callbacks.onExitGame?.();
-      for (const gp of pads) this._snapshotButtons(gp);
-      return;
     }
 
     if (triggeredMenu) {
