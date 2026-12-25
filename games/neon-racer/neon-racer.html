@@ -627,7 +627,7 @@
         <div><strong>조향 + LB/LT/B</strong> 드리프트</div>
         <div><strong>X / RB</strong> 부스트</div>
         <div><strong>Y</strong> 개별 시점</div>
-        <div><strong>Select+Start / Esc</strong> 메뉴</div>
+        <div><strong>Start+RB / Esc</strong> 나가기·메뉴</div>
       </div>
 
       <button id="btn-start" class="start-btn" type="button">A / Start 눌러서 레이스 시작</button>
@@ -2270,11 +2270,13 @@
           if (ax1 < -0.45 || gp.buttons[12]?.pressed) navY = -1;
           else if (ax1 > 0.45 || gp.buttons[13]?.pressed) navY = 1;
 
+          const startBtn = Boolean(gp.buttons[9]?.pressed);
+          const rbBtn = Boolean(gp.buttons[5]?.pressed);
           if (gp.buttons[4]?.pressed) bumper = -1;
-          else if (gp.buttons[5]?.pressed) bumper = 1;
+          else if (rbBtn && !startBtn) bumper = 1;
 
-          // 물리적 A = buttons[1], Start = buttons[9]
-          if (gp.buttons[1]?.pressed || gp.buttons[9]?.pressed) startPressed = true;
+          // 물리적 A = buttons[1], Start 단독 = buttons[9] (Start+RB 나가기 조합 제외)
+          if (gp.buttons[1]?.pressed || (startBtn && !rbBtn)) startPressed = true;
         }
 
         if (navY !== 0 && prevLobbyNavY === 0) {
